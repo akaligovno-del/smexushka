@@ -9,6 +9,7 @@ import {
   H as m0,
   I as d0,
   T as cu,
+  stopComment,
   J as ec,
   K as v0,
   M as nc,
@@ -34,7 +35,7 @@ import {
   u as n0,
   v as ac,
   x as gu,
-} from "./part-CBJIJTIM.js";
+} from "./part-CBJIJTIM.js?v=room7";
 import { a as $d } from "./part-K37RORLS.js";
 import { a as Ae, b as Ut, c as Jf, d as Oa } from "./part-6PXYKIWU.js";
 var N0 = Ae((k) => {
@@ -12104,7 +12105,6 @@ function _h({ g: l }) {
         className: "hero",
         children: [
           (0, f.jsx)(pe, { side: "pepper" }),
-          (0, f.jsx)(pe, { side: "cloud" }),
           (0, f.jsxs)("div", {
             className: "menu",
             children: [
@@ -13363,6 +13363,126 @@ function xh({ g: l }) {
     ],
   });
 }
+const musicScenes = {menu:1,lobby:2,write:3,show:4,vote:4,reveal:5,board:6,end:7};
+function level(name) {
+  try {
+    const value = localStorage.getItem("smeshakushki-"+name+"-volume");
+    if (value !== null && Number.isFinite(+value)) return Math.max(0, Math.min(100,+value));
+  } catch {}
+  return name === "music" ? 16 : 68;
+}
+function useStageAudio(game) {
+  const phase = game.room?.phase || "menu";
+  const track = musicScenes[phase] || 1;
+  const enabled = game.sound && !game.room?.paused && !game.restoring;
+  C.useEffect(()=>{
+    const audio = document.getElementById("bgMusic");
+    if (audio.dataset.track !== String(track)) {
+      audio.dataset.track = String(track);
+      audio.src = "./music/"+track+".mp3";
+    }
+    function sync() {
+      const volume = level("music");
+      audio.volume = volume/100;
+      if (!enabled || document.hidden || !volume) { audio.pause(); return; }
+      if (audio.paused && !audio.error) audio.play().catch(()=>{});
+    }
+    sync();
+    const events = ["pointerdown","click","keydown","visibilitychange","music-volume"];
+    events.forEach(event=>document.addEventListener(event,sync));
+    return ()=>{ events.forEach(event=>document.removeEventListener(event,sync)); audio.pause(); };
+  },[track,enabled]);
+}
+function Mixer({game}) {
+  const [values,set] = C.useState(()=>({ music:level("music"), effects:level("effects") }));
+  function adjust(channel,value) {
+    set(old=>({...old,[channel]:value}));
+    try { localStorage.setItem("smeshakushki-"+channel+"-volume",String(value)); } catch {}
+    if (channel === "music") document.dispatchEvent(new Event("music-volume"));
+    else window.dispatchEvent(new CustomEvent("smeshakushki-effects-volume",{detail:value/100}));
+  }
+  return f.jsxs("section",{className:"mixBox",children:[
+    f.jsx("h2",{children:"Звук"}),
+    ...[["music","Музыка"],["effects","Эффекты и голос"]].map(([key,title])=>
+      f.jsxs("label",{className:"levelRow",children:[
+        f.jsx("span",{children:title}),f.jsx("output",{children:values[key]+"%"}),
+        f.jsx("input",{type:"range","aria-label":title,min:0,max:100,value:values[key],
+          onChange:e=>adjust(key,Number(e.target.value)),onPointerUp:()=>{if(key==="effects") El("tap");}})
+      ]},key)),
+    f.jsx(yl,{className:game.sound?"dark":"lav",icon:game.sound?f0:i0,onClick:game.toggle,
+      children:game.sound?"Выключить весь звук":"Включить звук"})
+  ]});
+}
+const archiveKey = "smeshakushki-history";
+function historyValid(g) {
+  return g && typeof g.date==="string" && typeof g.players==="string" &&
+    (g.scores==null || (Array.isArray(g.scores) && g.scores.every(x=>typeof x==="string"||Number.isFinite(x)))) &&
+    (!g.results || (Array.isArray(g.results) && g.results.length<=8 && g.results.every(p=>p && typeof p.name==="string" && Number.isFinite(p.score))));
+}
+function historyRead(){
+  try {
+    const list=JSON.parse(localStorage.getItem(archiveKey));
+    return Array.isArray(list)? list.filter(historyValid).slice(-100) : [];
+  } catch {return [];}
+}
+function historyRecord(room) {
+  if (room?.me!==null || room.phase!=="end") return;
+  const list=historyRead(), results=room.users.map(({name,score})=>({name,score})).sort((a,b)=>b.score-a.score);
+  const id=JSON.stringify([room.code,room.step,results]);
+  if (list.some(g=>g.id===id)) return;
+  list.push({id,date:new Date().toLocaleString("ru-RU"),players:results.map(p=>p.name).join(", "),
+    scores:results.map(p=>p.score),results});
+  try {localStorage.setItem(archiveKey,JSON.stringify(list.slice(-100)));} catch {}
+}
+function exportHistory(list){
+  const stats=Object.create(null);
+  for(const game of list) {
+    const rows=game.results || game.players.split(", ").filter(Boolean).map((name,i)=>({name,score:game.scores?.[i]??""}));
+    rows.forEach(({name,score},i)=>{
+      const row=stats[name]??={games:0,wins:0,results:[]};
+      row.games++;
+      if(i===0 || (game.results && score===rows[0].score)) row.wins++;
+      row.results.push({date:game.date,score});
+    });
+  }
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({name:"Смешакушки",version:1,
+    exportedAt:new Date().toISOString(),history:list,stats},null,2)],{type:"application/json"}));
+  link.download="Smeshakushki-statistics.json";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+function Records() {
+  const [games,setGames]=C.useState(historyRead), [message,notify]=C.useState(""), picker=C.useRef(null);
+  async function load(e) {
+    const file=e.target.files?.[0];e.target.value="";
+    if(!file) return;
+    try {
+      if(file.size>5*1024*1024) throw Error();
+      const obj=JSON.parse(await file.text());
+      if(obj?.name!=="Смешакушки" || obj.version!==1 || !Array.isArray(obj.history) || !obj.history.every(historyValid)) throw Error();
+      const unique=new Map();
+      for(const row of [...obj.history,...historyRead()]) unique.set(row.id||JSON.stringify([row.date,row.players,row.scores]),row);
+      const next=[...unique.values()].slice(-100);
+      localStorage.setItem(archiveKey,JSON.stringify(next));setGames(next);notify("Партий в истории — "+next.length);
+    } catch {notify("Не удалось загрузить статистику. Выбери JSON из «Смешакушек».");}
+  }
+  return f.jsxs("div",{className:"archiveBox",children:[
+    f.jsxs("details",{children:[
+      f.jsxs("summary",{children:["История игр",f.jsx("span",{children:games.length})]}),
+      f.jsx("div",{className:"recentGames",children:games.length ? [...games].reverse().map((g,i)=>
+        f.jsxs("article",{children:[f.jsx("time",{children:g.date}),f.jsx("div",{children:g.results?
+          g.results.map(r=>r.name+" · "+r.score).join(" / "):[g.players,g.scores?.join(" · ")].filter(Boolean).join(" — ")})]},i)):"Сыграй первую партию, чтобы увидеть результаты."})
+    ]}),
+    f.jsxs("div",{className:"archiveActions",children:[
+      f.jsx("button",{type:"button",onClick:()=>exportHistory(games),children:"Выгрузить"}),
+      f.jsx("button",{type:"button",onClick:()=>picker.current.click(),children:"Загрузить"}),
+      f.jsx("input",{type:"file",ref:picker,hidden:true,accept:".json,application/json",onChange:load})
+    ]}),
+    message && f.jsx("div",{role:"status",children:message})
+  ]});
+}
+
 function Lh({ g: l, q: t, ask: a }) {
   let u = l.room,
     e = u?.me === null,
@@ -13391,7 +13511,7 @@ function Lh({ g: l, q: t, ask: a }) {
           label: "\u0417\u0430\u043A\u0440\u044B\u0442\u044C",
           onClick: c,
         }),
-        t.type === "help"
+        t.type === "audio" ? f.jsx(Mixer,{game:l}) : t.type === "help"
           ? (0, f.jsxs)(f.Fragment, {
               children: [
                 (0, f.jsx)("h2", {
@@ -13437,7 +13557,7 @@ function Lh({ g: l, q: t, ask: a }) {
                       children:
                         "\u041F\u043E\u0434\u0430\u0440\u043E\u043A \u0437\u0430 \u0445\u0438\u0442.",
                     }),
-                    " \u041D\u0430\u0431\u0435\u0440\u0438 60% \u0433\u043E\u043B\u043E\u0441\u043E\u0432 \u0438\u043B\u0438 \u0431\u043E\u043B\u044C\u0448\u0435, \u0438 \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u044B\u0439 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A \u043F\u043E\u0434\u0430\u0440\u0438\u0442 \u0442\u0435\u0431\u0435 \u0435\u0449\u0451 20% \u043E\u0442 \u0432\u0441\u0435\u0445 \u043E\u0447\u043A\u043E\u0432 \u0437\u0430 \u044D\u0442\u0443 \u0434\u0443\u044D\u043B\u044C. \u0414\u0430\u0440\u0438\u0442\u0435\u043B\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0442\u0435\u0440\u044F\u0435\u0442.",
+                    " \u041D\u0430\u0431\u0435\u0440\u0438 80% \u0433\u043E\u043B\u043E\u0441\u043E\u0432 \u0438\u043B\u0438 \u0431\u043E\u043B\u044C\u0448\u0435, \u0438 \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u044B\u0439 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A \u043F\u043E\u0434\u0430\u0440\u0438\u0442 \u0442\u0435\u0431\u0435 \u0435\u0449\u0451 20% \u043E\u0442 \u0432\u0441\u0435\u0445 \u043E\u0447\u043A\u043E\u0432 \u0437\u0430 \u044D\u0442\u0443 \u0434\u0443\u044D\u043B\u044C. \u0414\u0430\u0440\u0438\u0442\u0435\u043B\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0442\u0435\u0440\u044F\u0435\u0442.",
                   ],
                 }),
                 (0, f.jsxs)("p", {
@@ -13505,6 +13625,7 @@ function Lh({ g: l, q: t, ask: a }) {
                       ? "\u0423\u043F\u0440\u0430\u0432\u043B\u0435\u043D\u0438\u0435"
                       : "\u0412\u044B\u0439\u0442\u0438 \u0438\u0437 \u043A\u043E\u043C\u043D\u0430\u0442\u044B?",
                   }),
+                  e && t.type === "exit" && f.jsx(Records,{}),
                   (0, f.jsx)("p", {
                     children: e
                       ? t.type === "reset"
@@ -13570,6 +13691,8 @@ function Rf() {
     c = t?.me === null,
     i = !!t && !c,
     s = !t && !l.join && !l.restoring;
+  useStageAudio(l);
+  C.useEffect(()=>{historyRecord(t);},[t?.phase,t?.code,t?.step]);
   ((0, C.useEffect)(() => {
     function g() {
       n(!!document.fullscreenElement);
@@ -13602,10 +13725,12 @@ function Rf() {
         timers = [
           setTimeout(() => El("waiting"), delay),
           setTimeout(() => El("bounce", 0), delay + 1050),
-          setTimeout(() => cu(1 + Math.floor(Math.random() * 24)), delay + 700),
+          setTimeout(() => {
+            if (!document.hidden) cu(1 + Math.floor(Math.random() * 24));
+          }, delay + 700 + Math.random()*6500),
         ];
-      return () => timers.forEach(clearTimeout);
-    }, [t?.step, l.sound, c]),
+      return () => {timers.forEach(clearTimeout); stopComment();};
+    }, [t?.step,t?.phase,t?.paused,l.sound,c]),
     (0, C.useEffect)(() => {
       if (!window.visualViewport) return;
       let g;
@@ -13725,10 +13850,9 @@ function Rf() {
                 }),
               (0, f.jsx)(Na, {
                 icon: l.sound ? i0 : f0,
-                label: l.sound
-                  ? "\u0412\u044B\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A"
-                  : "\u0412\u043A\u043B\u044E\u0447\u0438\u0442\u044C \u0437\u0432\u0443\u043A",
-                onClick: l.toggle,
+                label: "Настройки звука",
+                "aria-haspopup": "dialog",
+                onClick: () => u({type:"audio"}),
               }),
               (c || s) &&
                 (0, f.jsx)(f.Fragment, {
@@ -13758,7 +13882,6 @@ function Rf() {
             className: "wings",
             children: [
               (0, f.jsx)(pe, { side: "pepper", mini: !0 }),
-              (0, f.jsx)(pe, { side: "cloud", mini: !0 }),
             ],
           }),
         }),

@@ -706,10 +706,37 @@ body:has(.screen) .screen::before{content:"";position:absolute;inset:0;pointer-e
 .eventCard{width:min(620px,94%);margin:10px auto 0;padding:13px 18px;display:flex;flex-direction:column;gap:4px;text-align:center;background:linear-gradient(135deg,#fff3ad,#ffd26e);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px var(--ink);animation:eventReveal .55s cubic-bezier(.15,.83,.3,1.2) both}
 .eventCard strong{font:700 16px/1.1 var(--bold);text-transform:uppercase;letter-spacing:.04em}.eventCard span{font-size:14px}.modeTag,.modifierTag{background:var(--lilac);color:var(--ink)}.modifierTag{background:var(--red);color:var(--paper)}
 @keyframes eventReveal{from{opacity:0;transform:translateY(-10px) rotate(-1deg) scale(.96)}to{opacity:1;transform:none}}
-#audioSettings,#historyPanel{position:fixed;right:14px;bottom:14px;z-index:1000;background:#fff9e8eF;color:#191411;border:2px solid #191411;border-radius:14px;box-shadow:0 4px #191411;padding:8px 11px;font:700 12px/1.2 var(--bold);backdrop-filter:blur(8px)}
-#audioSettings{display:flex;gap:9px;align-items:center}#audioSettings label{display:flex;align-items:center;gap:5px}#audioSettings input{width:72px;accent-color:#ff6b5b}
-#historyPanel{display:none;bottom:58px;max-width:260px;white-space:pre-wrap}#historyPanel.open{display:block}.historyToggle{border:0;background:#191411;color:#fff9e8;border-radius:8px;padding:4px 7px;font:inherit;cursor:pointer}
 body[data-theme="violet"]{--accent:#c6a9ff;--lilac:#e5d7ff}body[data-theme="mint"]{--accent:#83e5bb;--lilac:#d3f8e6}body[data-theme="sunset"]{--accent:#ff9b72;--lilac:#ffe0bd}body[data-theme="blue"]{--accent:#77cfff;--lilac:#d8f1ff}
-#audioSettings{flex-wrap:wrap;max-width:min(96vw,520px)}
-#audioSettings .historyToggle{cursor:pointer}
 .chainSeed{width:100%;padding:12px 14px;background:#fff2ad;border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px var(--ink);display:flex;flex-direction:column;gap:5px;text-align:left;animation:rise .35s both}.chainSeed b{font-size:12px;text-transform:uppercase;opacity:.72}.chainSeed span{font-size:18px;line-height:1.2}
+
+/* One jester and the menu share the centre of the stage. */
+@media(min-width:721px) and (pointer:fine), (min-width:1001px){
+ .hero{width:min(87vw,1260px,137vh);grid-template-columns:0.83fr 1.17fr;gap:min(3vw,46px)}
+ .hero .pepper{aspect-ratio:3/4;top:0;width:95%;animation:rise .55s both}
+ .hero .menu{grid-column:2;grid-row:1}
+}
+.wings .pepper{rotate:none;animation:rise .5s both}
+.mixBox,.archiveBox{clear:both}
+.mixBox{clear:none}
+.mixBox h2{margin-bottom:26px}
+.levelRow{display:grid;grid-template-columns:1fr auto;align-items:center;font:700 17px var(--bold);margin-top:16px}
+.levelRow output,.archiveBox summary span{background:var(--lilac);border:2px solid var(--ink);border-radius:24px;padding:3px 11px;font-size:14px;font-variant-numeric:tabular-nums}
+.levelRow input[type=range]{grid-column:1/-1;width:100%;margin:4px 0 0;padding:0;cursor:pointer;height:34px;background:transparent;accent-color:var(--ink);border:none;box-shadow:none}
+.levelRow input[type=range]:focus-visible{outline:3px solid #7350c5;outline-offset:1px}
+.archiveBox{margin:21px 0 18px;font:700 15px/1.35 var(--sans)}
+.archiveBox details{border:2px solid var(--ink);border-radius:15px;overflow:hidden;background:#fff}
+.archiveBox summary{cursor:pointer;padding:13px 15px;line-height:24px;background:var(--yellow);font-family:var(--bold)}
+.archiveBox summary span{float:right;line-height:18px;background:var(--paper)}
+.archiveBox summary:focus-visible{outline:3px solid #6742ba;outline-offset:-4px}
+.recentGames{padding:10px 15px;max-height:26dvh;overflow-y:auto;overscroll-behavior:contain}
+.recentGames article{padding:8px 0}
+.recentGames article+article{border-top:1px dashed #897f75}
+.recentGames time{font-size:13px;color:#625b50}
+.archiveActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.archiveActions input[hidden]{display:none}
+.archiveActions button{background:var(--lilac);border:2px solid var(--ink);box-shadow:0 3px var(--ink);padding:11px 3px;border-radius:13px;transition:transform .15s,box-shadow .15s}
+.archiveActions button+button{background:var(--green)}
+.archiveActions button:active{transform:translateY(3px);box-shadow:none}
+.archiveBox [role=status]{margin-top:15px}
+@media(max-width:365px){.levelRow,.archiveActions{font-size:14px}.mixBox .btn{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.sprite,.sprite>img,.wings .sprite>img{animation:none!important}}

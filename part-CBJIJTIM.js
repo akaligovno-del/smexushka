@@ -608,16 +608,20 @@ var xa = () => (0, Z.useContext)(Ha);
   q,
   $e,
   $ = !0;
+function effectLevel() {
+  let stored = null; try { stored = localStorage.getItem("smeshakushki-effects-volume"); } catch {}
+  return stored == null ? 0.68 : Math.max(0,Math.min(1, Number(stored)/100 || 0));
+}
 function aa(e) {
   (($ = e),
-    m && q && q.gain.setTargetAtTime(e ? 0.68 : 0, m.currentTime, 0.01));
+    m && q && q.gain.setTargetAtTime(e ? effectLevel() : 0, m.currentTime, 0.01));
 }
 function ta() {
   try {
     if (!m) {
       ((m = new (window.AudioContext || window.webkitAudioContext)()),
         (q = m.createGain()),
-        (q.gain.value = $ ? 0.68 : 0),
+        (q.gain.value = $ ? effectLevel() : 0),
         q.connect(m.destination),
         window.addEventListener("smeshakushki-effects-volume", (e) => {
           q.gain.setTargetAtTime($ ? Number(e.detail ?? 0.68) : 0, m.currentTime, 0.01);
@@ -826,6 +830,11 @@ async function qu(e, folder = "voice") {
 }
 var Vc = null,
   vc = 0;
+function stopComment() {
+  vc++;
+  try { Vc?.stop(); } catch {}
+  Vc = null;
+}
 async function pu(e) {
   if (!$ || !m || e < 1 || !Number.isSafeInteger(e)) return;
   let a = ++vc;
@@ -1374,10 +1383,10 @@ function Da(e, a, t) {
         !e.users.some((i) => i.avatar === f),
         "\u042d\u0442\u0430 \u0430\u0432\u0430\u0442\u0430\u0440\u043a\u0430 \u0443\u0436\u0435 \u0437\u0430\u043d\u044f\u0442\u0430. \u0412\u044b\u0431\u0435\u0440\u0438 \u0434\u0440\u0443\u0433\u0443\u044e.",
       ));
-    let o = [0, 1, 2, 3, 4, 5, 6, 7].find(
+    const freeId = [0, 1, 2, 3, 4, 5, 6, 7].find(
       (i) => !e.users.some((S) => S.id === i),
     );
-    e.users.push({ id: o, key: d, name: r, avatar: f, score: 0 });
+    e.users.push({ id: freeId, key: d, name: r, avatar: f, score: 0 });
     return;
   }
   if (
@@ -1826,71 +1835,102 @@ async function yt(e, a) {
         }
       });
 }
-let wsRoomSocket = null,
-  wsRoomCode = "",
-  wsPending = new Map(),
-  wsSeq = 0;
-function wsEndpoint(code) {
-  let base = window.SMESH_RELAY_URL || "";
-  if (!base) return "";
-  base = base.replace(/^http:/, "ws:").replace(/^https:/, "wss:").replace(/\/$/, "");
-  return base + "/room/" + code;
+let wsRoomSocket = null, wsRoomCode = "", wsConnecting = null;
+const wsPending = new Map();
+function wsDetach(socket) {
+  if (wsRoomSocket === socket) {
+    wsRoomSocket = null;
+    wsRoomCode = "";
+    wsConnecting = null;
+  }
+  for (const item of wsPending.values()) if (item.socket === socket) item.finish(he());
+  try { socket?.close(); } catch {}
 }
 function wsOpen(code, signal) {
-  return new Promise((resolve, reject) => {
-    let url = wsEndpoint(code);
-    if (!url) return reject(Error("relay-not-configured"));
-    let socket = new WebSocket(url);
-    let fail = (e) => { try { socket.close(); } catch {} reject(e); };
-    signal?.addEventListener("abort", () => fail(Error("aborted")), { once: true });
-    socket.onopen = () => { wsRoomSocket = socket; wsRoomCode = code; resolve(socket); };
-    socket.onerror = fail;
-    socket.onclose = () => { if (wsRoomSocket === socket) wsRoomSocket = null; };
-    socket.onmessage = (event) => {
-      try {
-        let msg = JSON.parse(event.data);
-        if (msg.kind === "response" && wsPending.has(msg.seq)) {
-          let done = wsPending.get(msg.seq); wsPending.delete(msg.seq); done(ca(msg.status, msg.data));
-        }
-      } catch {}
+  if (signal.aborted) return Promise.reject(Error("aborted"));
+  if (wsRoomCode === code && wsRoomSocket) {
+    if (wsRoomSocket.readyState === 1) return Promise.resolve(wsRoomSocket);
+    if (wsRoomSocket.readyState === 0) return wsConnecting;
+  }
+  if (wsRoomSocket) wsDetach(wsRoomSocket);
+  const base = window.SMESH_RELAY_URL.trim().replace(/^http/, "ws").replace(/\/$/, "");
+  const socket = new WebSocket(base + "/room/" + code);
+  wsRoomSocket = socket;
+  wsRoomCode = code;
+  wsConnecting = new Promise((resolve,reject) => {
+    const fail = () => {
+      signal.removeEventListener("abort",fail);
+      wsDetach(socket);
+      reject(Error("relay-unavailable"));
+    };
+    signal.addEventListener("abort",fail,{once:true});
+    socket.onopen = () => {
+      signal.removeEventListener("abort",fail);
+      if (socket !== wsRoomSocket) return fail();
+      resolve(socket);
+    };
+    socket.onclose = socket.onerror = fail;
+    socket.onmessage = event => {
+      if (socket !== wsRoomSocket || typeof event.data !== "string") return;
+      let msg;
+      try { msg = JSON.parse(event.data); } catch { return; }
+      if (msg?.kind === "request" && w?.s?.code === code) {
+        if (!msg.req || msg.req.code !== code || event.data.length > 4096 ||
+          !(Number.isSafeInteger(msg.seq) || (typeof msg.seq === "string" && /^[a-f0-9]{32}$/.test(msg.seq)))) return;
+        const result = ba(msg.req,true);
+        if (socket.readyState === 1) socket.send(JSON.stringify({ kind:"response",seq:msg.seq,...result }));
+      } else if (msg?.kind === "response") {
+        const pending = wsPending.get(msg.seq);
+        if (pending?.socket === socket && Number.isInteger(msg.status) && msg.data)
+          pending.finish(ca(msg.status,msg.data));
+      }
     };
   });
+  return wsConnecting;
 }
-async function wsTa(e, signal) {
-  if (e.action === "create") {
-    let code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
-    try { await wsOpen(code, signal); }
-    catch { return te(503, "Не удалось подключиться к серверному ретранслятору."); }
-    w = { s: Pa(code, e.key), version: 1 }; Se();
-    wsRoomSocket.onmessage = (event) => {
-      try {
-        let msg = JSON.parse(event.data);
-        if (msg.kind === "request") {
-          let result = ba(msg.req, true);
-          wsRoomSocket.send(JSON.stringify({ kind: "response", seq: msg.seq, status: result.status, data: result.data }));
-        }
-      } catch {}
+async function wsTa(e,signal) {
+  const create = e.action === "create";
+  const code = create ? String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6,"0") : e.code;
+  if (!/^\d{6}$/.test(code)) return te(400,"Введи шесть цифр.");
+  if (!w && e.action === "state") {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(fa));
+      if (saved?.s?.host === e.key && saved.s.code === code) w = saved;
+    } catch {}
+  }
+  let socket;
+  try { socket = await wsOpen(code,signal); }
+  catch { return te(503,"Нет связи с ретранслятором. Проверь интернет и попробуй снова."); }
+  if (signal.aborted || socket !== wsRoomSocket) return he();
+  if (create) {
+    w = { s: Pa(code,e.key), version: 1 };
+    Se();
+  }
+  if (w?.s?.host === e.key && w.s.code === code) {
+    const result = ba(create ? {action:"state",code,key:e.key} : e,false);
+    return ca(result.status,result.data);
+  }
+  // The relay broadcasts replies. Each request must be unique across all devices.
+  return new Promise(resolve => {
+    const seq = At();
+    const timeout = () => {
+      finish(te(503,"Ведущий не ответил. Проверь код и убедись, что комната открыта на компьютере."));
+      wsDetach(socket);
     };
-    return ca(200, Ra(w.s, e.key, Date.now()));
-  }
-  if (!wsRoomSocket || wsRoomCode !== e.code || wsRoomSocket.readyState !== 1) {
-    try { await wsOpen(e.code, signal); }
-    catch { return he(); }
-  }
-  if (w?.s?.host === e.key) {
-    let localResult = ba(e, false);
-    return ca(localResult.status, localResult.data);
-  }
-  return new Promise((resolve) => {
-    let seq = ++wsSeq;
-    wsPending.set(seq, resolve);
-    signal?.addEventListener("abort", () => { wsPending.delete(seq); resolve(he()); }, { once: true });
-    wsRoomSocket.send(JSON.stringify({ kind: "request", seq, req: e }));
+    function finish(response) {
+      signal.removeEventListener("abort",timeout);
+      wsPending.delete(seq);
+      resolve(response);
+    }
+    wsPending.set(seq,{socket,finish});
+    signal.addEventListener("abort",timeout,{once:true});
+    try { socket.send(JSON.stringify({kind:"request",seq,req:e})); }
+    catch { wsDetach(socket); }
   });
 }
 async function Ta(e, a) {
   try {
-    if (window.SMESH_RELAY_URL) return wsTa(e, a);
+    if (window.SMESH_RELAY_URL) return await wsTa(e, a);
     if (!w && e.action === "state")
       try {
         let t = JSON.parse(sessionStorage.getItem(fa));
@@ -1977,6 +2017,7 @@ function Nu() {
       g.current && M("join"));
   }
   function pa(x = !1) {
+    if (wsRoomSocket && h.current?.player) wsDetach(wsRoomSocket);
     (qa(h.current),
       B(!1),
       !x && h.current?.player && k("rejoin:" + h.current.code, null, !0),
@@ -2240,6 +2281,7 @@ export {
   It as H,
   qu as I,
   pu as T,
+  stopComment,
   ne as J,
   ha as K,
   ua as L,
