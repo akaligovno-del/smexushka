@@ -585,7 +585,7 @@ input,textarea{scroll-margin-block:16px 110px}
 
 /* Смешакушки visual pass */
 .sprite:before{display:none}
-.sprite>img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 92%;animation:mascotBop 4.8s ease-in-out infinite}
+.sprite>img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 92%;animation:mascotBop 14s ease-in-out infinite}
 .cloud>img{animation-delay:-1.6s}
 .joinView.panel{width:min(560px,100%)}
 .avatarPrompt{margin-top:16px;font:700 17px/1.2 var(--bold);text-transform:uppercase;letter-spacing:.04em}
@@ -597,16 +597,16 @@ input,textarea{scroll-margin-block:16px 110px}
 .avatarChoice.selected{background:var(--green);box-shadow:0 5px var(--ink),0 0 0 4px var(--yellow);transform:translateY(-2px) rotate(1deg)}
 .avatarChoice[aria-pressed=true] img{animation:avatarChoicePop .48s cubic-bezier(.15,.83,.3,1.2)}
 .face{display:block;object-fit:contain;transform-origin:50% 88%;will-change:transform}
-.roster .slot.filled .face{animation:avatarJoy 6.8s ease-in-out infinite}
-.roster .slot.filled:nth-child(2n) .face{animation-delay:-2.2s}
-.roster .slot.filled:nth-child(3n) .face{animation-delay:-4s}
+.roster .slot.filled .face{animation:avatarJoy 12s ease-in-out infinite}
+.roster .slot.filled:nth-child(2n) .face{animation-delay:-7s}
+.roster .slot.filled:nth-child(3n) .face{animation-delay:-15s}
 .author .face{animation:avatarNod 3.6s ease-in-out infinite}
 .voters>span:nth-child(2n) .face{animation-delay:-1.1s}
 .standings .contestant.landed .face{animation:podiumJoy 1.34s cubic-bezier(.18,.83,.27,1.18) infinite}
 .standings .contestant.landed:nth-child(2n) .face{animation-delay:-.43s}
 .heroes .face{animation:podiumJoy 1.08s cubic-bezier(.18,.83,.27,1.18) infinite}
 .unfold .bubble{animation:rise .48s var(--wait) cubic-bezier(.18,.8,.24,1.15) backwards}
-@keyframes mascotBop{0%,100%{transform:translateY(0) rotate(0) scaleX(1)}18%{transform:translateY(-2.2%) rotate(-1.6deg) scaleX(1)}38%{transform:translateY(0) rotate(1deg) scaleX(1)}48%{transform:translateY(-1%) rotate(0) scaleX(-1)}58%{transform:translateY(-2%) rotate(1.4deg) scaleX(-1)}70%{transform:translateY(0) rotate(-.8deg) scaleX(1)}}
+@keyframes mascotBop{0%,100%{transform:translateY(0)}38%{transform:translateY(0)}48%{transform:translateY(-3%)}58%{transform:translateY(0)}}
 @keyframes avatarJoy{0%,72%,100%{transform:translateY(0) rotate(0) scaleX(1)}78%{transform:translateY(-5px) rotate(-4deg) scaleX(1)}84%{transform:translateY(-1px) rotate(3deg) scaleX(-1)}90%{transform:translateY(-3px) rotate(-2deg) scaleX(-1)}}
 @keyframes avatarNod{0%,78%,100%{transform:translateY(0) rotate(0)}84%{transform:translateY(-3px) rotate(-3deg)}90%{transform:translateY(0) rotate(3deg)}}
 @keyframes podiumJoy{0%,100%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-9px) rotate(-4deg) scale(1.05)}58%{transform:translateY(0) rotate(3deg) scale(1)}75%{transform:translateY(-4px) rotate(-2deg) scale(1.02)}}
@@ -661,14 +661,55 @@ main:after{background-image:radial-gradient(#9b5b13 1.15px,transparent 1.35px),r
 .screen .scene:before,.screen .scene:after{content:"";position:absolute;z-index:-1;pointer-events:none;width:11px;height:11px;border:3px solid var(--ink);border-radius:50%;background:var(--yellow);box-shadow:180px 90px 0 #ff8a75,-220px 160px 0 #caadff,310px -120px 0 #8ce4bb,-330px -100px 0 #ffda3d;animation:stageDust 8s ease-in-out infinite alternate}
 .screen .scene:before{left:10%;top:20%}
 .screen .scene:after{right:12%;bottom:22%;animation-delay:-3.5s;transform:scale(.7)}
-.screen .wings .sprite>img{animation:mascotShow 5.2s ease-in-out infinite}
+.screen .wings .sprite>img{animation:mascotShow 16s ease-in-out infinite}
 .screen .game.standings{position:relative}
 .screen .game.standings:before{content:"";position:absolute;inset:-8% -10%;z-index:-1;border-radius:50%;background:conic-gradient(from 0deg,#fff3 0 8%,transparent 8% 18%,#fff3 18% 26%,transparent 26% 38%,#fff3 38% 46%,transparent 46% 60%,#fff3 60% 70%,transparent 70% 82%,#fff3 82% 92%,transparent 92%);animation:standingsSpin 22s linear infinite}
 .screen .ceremony:after{content:"";position:absolute;inset:8%;pointer-events:none;border:4px dashed #fff8;border-radius:50%;animation:ceremonyRing 14s linear infinite}
 .screen .ceremony .coronation{z-index:1}
 .screen .ceremony .awardTitle{text-shadow:4px 5px 0 #ff6d52,0 0 24px #fff}
 @keyframes stageDust{from{transform:translate(0,0) rotate(0) scale(.8);opacity:.28}to{transform:translate(28px,-24px) rotate(180deg) scale(1.3);opacity:.8}}
-@keyframes mascotShow{0%,100%{transform:translateY(0) rotate(0) scaleX(1)}25%{transform:translateY(-3%) rotate(-2deg) scaleX(1)}50%{transform:translateY(1%) rotate(2deg) scaleX(-1)}75%{transform:translateY(-2%) rotate(-1deg) scaleX(-1)}}
+@keyframes mascotShow{0%,100%{transform:translateY(0)}45%{transform:translateY(0)}52%{transform:translateY(-4%)}60%{transform:translateY(0)}}
 @keyframes standingsSpin{to{transform:rotate(360deg)}}
 @keyframes ceremonyRing{to{transform:rotate(-360deg)}}
 @media(max-width:720px){.screen .scene:before,.screen .scene:after{opacity:.35;transform:scale(.65)}.screen .game.standings:before{inset:-4%}}
+/* Дополнительная сценическая подсветка для фоновой музыки */
+body:has(.screen) .screen::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.22),transparent 24%),radial-gradient(circle at 84% 78%,rgba(255,255,255,.16),transparent 28%);mix-blend-mode:screen;animation:stageGlow 18s ease-in-out infinite alternate}
+@keyframes stageGlow{from{opacity:.42;transform:scale(1)}to{opacity:.78;transform:scale(1.05)}}
+/* Оптимизация прокрутки редактора вопросов */
+.editor .questionList{contain:layout paint;isolation:isolate;scrollbar-gutter:stable;transform:translateZ(0)}
+.editor .editorRow{content-visibility:auto;contain:layout paint style;contain-intrinsic-size:48px;transform:translateZ(0)}
+.editor .editorRow button{transition:none!important;box-shadow:none!important}
+.editor .editorRow button:hover{transform:none!important}
+.editor .questionList svg{contain:strict}
+/* Дополнительная сценическая подача и редкие реакции маскота */
+.screen .lobby{position:relative;overflow:hidden}
+.screen .lobby::before{content:"";position:absolute;inset:-35%;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.32),transparent 30%),conic-gradient(from 25deg,transparent 0 16%,rgba(255,255,255,.12) 16% 20%,transparent 20% 39%,rgba(255,255,255,.1) 39% 43%,transparent 43% 100%);animation:lobbyLights 18s ease-in-out infinite alternate;z-index:-1}
+.screen .lobby .roster .slot.filled{animation:lobbySlotIn .55s both}
+.screen .lobby .roster .slot.filled:nth-child(2){animation-delay:.08s}.screen .lobby .roster .slot.filled:nth-child(3){animation-delay:.16s}.screen .lobby .roster .slot.filled:nth-child(4){animation-delay:.24s}
+@keyframes lobbyLights{from{transform:rotate(-8deg) scale(.9);opacity:.45}to{transform:rotate(8deg) scale(1.08);opacity:.9}}
+@keyframes lobbySlotIn{from{opacity:.35;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.screen .revealed::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.8),transparent 52%);animation:comicFlash .48s ease-out both;mix-blend-mode:screen}
+@keyframes comicFlash{0%{opacity:0;transform:scale(.6)}18%{opacity:.9}100%{opacity:0;transform:scale(1.8)}}
+.screen .voting .bubble{filter:drop-shadow(0 8px 0 rgba(23,19,16,.22))}
+.screen .voting .bubble:nth-child(1){animation:cardSlam .55s both}.screen .voting .bubble:nth-child(2){animation:cardSlam .55s .28s both}
+@keyframes cardSlam{from{opacity:0;transform:translateY(24px) rotate(-2deg) scale(.92)}65%{transform:translateY(-3px) rotate(1deg) scale(1.02)}to{opacity:1;transform:none}}
+.screen .standings{isolation:isolate}
+.screen .standings .contestant.landed{filter:drop-shadow(0 8px 0 rgba(23,19,16,.17));animation:podiumReveal .62s cubic-bezier(.15,.83,.3,1.15) both}
+.screen .standings .contestant.landed:nth-child(2){animation-delay:.08s}.screen .standings .contestant.landed:nth-child(3){animation-delay:.16s}.screen .standings .contestant.landed:nth-child(4){animation-delay:.24s}
+@keyframes podiumReveal{from{opacity:0;transform:translateY(30px) scale(.9)}70%{transform:translateY(-5px) scale(1.04)}to{opacity:1;transform:none}}
+.screen .ceremony .heroes>div{filter:drop-shadow(0 0 12px rgba(255,230,109,.45))}
+.screen .ceremony .heroes .face{animation:heroCelebrate 1.7s ease-in-out infinite}
+@keyframes heroCelebrate{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-12px) rotate(-4deg)}68%{transform:translateY(-3px) rotate(4deg)}}
+.mascot-react .sprite>img{animation:mascotReact 1.05s cubic-bezier(.15,.83,.3,1.2) both!important}
+@keyframes mascotReact{0%{transform:translateY(0) rotate(0) scale(1)}34%{transform:translateY(-12%) rotate(-3deg) scale(1.04)}65%{transform:translateY(-3%) rotate(3deg) scale(.98,1.04)}100%{transform:translateY(0) rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.screen .lobby::before,.screen .lobby .roster .slot.filled,.screen .revealed::after,.screen .voting .bubble,.screen .standings .contestant.landed,.screen .ceremony .heroes .face,.mascot-react .sprite>img{animation:none!important}}
+.eventCard{width:min(620px,94%);margin:10px auto 0;padding:13px 18px;display:flex;flex-direction:column;gap:4px;text-align:center;background:linear-gradient(135deg,#fff3ad,#ffd26e);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px var(--ink);animation:eventReveal .55s cubic-bezier(.15,.83,.3,1.2) both}
+.eventCard strong{font:700 16px/1.1 var(--bold);text-transform:uppercase;letter-spacing:.04em}.eventCard span{font-size:14px}.modeTag,.modifierTag{background:var(--lilac);color:var(--ink)}.modifierTag{background:var(--red);color:var(--paper)}
+@keyframes eventReveal{from{opacity:0;transform:translateY(-10px) rotate(-1deg) scale(.96)}to{opacity:1;transform:none}}
+#audioSettings,#historyPanel{position:fixed;right:14px;bottom:14px;z-index:1000;background:#fff9e8eF;color:#191411;border:2px solid #191411;border-radius:14px;box-shadow:0 4px #191411;padding:8px 11px;font:700 12px/1.2 var(--bold);backdrop-filter:blur(8px)}
+#audioSettings{display:flex;gap:9px;align-items:center}#audioSettings label{display:flex;align-items:center;gap:5px}#audioSettings input{width:72px;accent-color:#ff6b5b}
+#historyPanel{display:none;bottom:58px;max-width:260px;white-space:pre-wrap}#historyPanel.open{display:block}.historyToggle{border:0;background:#191411;color:#fff9e8;border-radius:8px;padding:4px 7px;font:inherit;cursor:pointer}
+body[data-theme="violet"]{--accent:#c6a9ff;--lilac:#e5d7ff}body[data-theme="mint"]{--accent:#83e5bb;--lilac:#d3f8e6}body[data-theme="sunset"]{--accent:#ff9b72;--lilac:#ffe0bd}body[data-theme="blue"]{--accent:#77cfff;--lilac:#d8f1ff}
+#audioSettings{flex-wrap:wrap;max-width:min(96vw,520px)}
+#audioSettings .historyToggle{cursor:pointer}
+.chainSeed{width:100%;padding:12px 14px;background:#fff2ad;border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px var(--ink);display:flex;flex-direction:column;gap:5px;text-align:left;animation:rise .35s both}.chainSeed b{font-size:12px;text-transform:uppercase;opacity:.72}.chainSeed span{font-size:18px;line-height:1.2}

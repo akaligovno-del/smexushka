@@ -12051,6 +12051,28 @@ var f = Ut(Oa(), 1),
       ? "\u0424\u0438\u043D\u0430\u043B"
       : "\u0420\u0430\u0443\u043D\u0434 " + l,
   Ea = (l, t) => l.users.find((a) => a.id === t),
+  eventNames = [
+    "Событие · Двойной сюрприз",
+    "Событие · Маскот выбирает фаворита",
+    "Событие · Следующая победа звучит громче",
+    "Событие · Камбэк разрешён",
+    "Событие · Голос решает всё",
+    "Событие · Абсурдный режим активирован",
+  ],
+  modifierNames = {
+    normal: "Обычная дуэль",
+    double: "Модификатор · двойные очки",
+    short: "Модификатор · короткий ответ",
+    last: "Модификатор · последний голос",
+  },
+  eventTexts = [
+    "Следующая дуэль начинается с комиксной вспышки.",
+    "Маскот тайно выбрал любимую сторону.",
+    "Победитель следующей дуэли получит особый звуковой акцент.",
+    "Игрок с последнего места получает шанс на красивый камбэк.",
+    "Последний голос будет показан с дополнительной паузой.",
+    "В следующем задании особенно приветствуется абсурд.",
+  ],
   Lf = (l, t = 75) => ({ "--wait": l * t + "ms" });
 function yl({ children: l, className: t = "", icon: a, ...u }) {
   return (0, f.jsxs)("button", {
@@ -12329,6 +12351,7 @@ function Qh({ g: l, ask: t }) {
     u = a.users.length,
     e = a.me === null,
     [n, c] = (0, C.useState)(!1),
+    [teamMode, setTeamMode] = (0, C.useState)(!1),
     [i, s] = (0, C.useState)(() => jd("disabled")),
     [d, b] = (0, C.useState)(() => {
       try {
@@ -12397,6 +12420,13 @@ function Qh({ g: l, ask: t }) {
         ],
       }),
       (0, f.jsx)(Ch, { s: a, ask: t }),
+      e && Number.isInteger(a.eventId) && (0, f.jsxs)("div", {
+        className: "eventCard",
+        children: [
+          (0, f.jsx)("strong", { children: eventNames[a.eventId] || eventNames[0] }),
+          (0, f.jsx)("span", { children: eventTexts[a.eventId] || eventTexts[0] }),
+        ],
+      }),
       e
         ? (0, f.jsxs)("div", {
             className: "actions",
@@ -12412,7 +12442,7 @@ function Qh({ g: l, ask: t }) {
                 icon: l0,
                 disabled: u < 2 || l.busy || y >= 0,
                 onClick: () =>
-                  l.act("start", { disabled: i, history: g, changes: d }),
+                  l.act("start", { disabled: i, history: g, changes: d, teamMode }),
                 children:
                   "\u041D\u0430\u0447\u0430\u0442\u044C \u0438\u0433\u0440\u0443",
               }),
@@ -12469,6 +12499,16 @@ function Vf({ s: l }) {
         className: "tag",
         children: [Bh(l.round), l.round > 1 ? " \xD7" + l.round : ""],
       }),
+      l.modifier && l.modifier !== "normal" &&
+        (0, f.jsx)("span", {
+          className: "tag modifierTag",
+          children: modifierNames[l.modifier] || "Особое правило",
+        }),
+      l.extraMode &&
+        (0, f.jsx)("span", {
+          className: "tag modeTag",
+          children: l.extraMode === "news" ? "Новостной раунд" : l.extraMode === "chain" ? "Цепочка ответов" : "Есть нюанс",
+        }),
       l.n &&
         (0, f.jsxs)("span", {
           className: "duel",
@@ -12496,6 +12536,7 @@ function Yh({ g: l, job: t, num: a }) {
   let u = l.room,
     e = "draft:" + u.code + ":" + u.me + ":" + u.step + ":" + t.index,
     n = u.round === 3,
+    chain = u.extraMode === "chain",
     c = n ? 3 : 1,
     [i, s] = (0, C.useState)(() =>
       Array.from({ length: c }, (g, o) => zu(e + ":" + o, !0) || ""),
@@ -12565,6 +12606,7 @@ function Yh({ g: l, job: t, num: a }) {
           })
         : (0, f.jsxs)(f.Fragment, {
             children: [
+              chain && t.previous && (0, f.jsxs)("div", { className: "chainSeed", children: [(0, f.jsx)("b", { children: "Предыдущая часть" }), (0, f.jsx)("span", { children: t.previous })] }),
               (0, f.jsx)("textarea", {
                 maxLength: 80,
                 "aria-label":
@@ -12744,7 +12786,7 @@ function Vh({ g: l, ask: t }) {
   let p = l.room,
     B = p.me === null,
     v = p.phase === "reveal",
-    m = p.round === 3,
+    m = p.round === 3 || p.extraMode === "chain",
     h = Math.max(0, ...p.variants.map((H) => H.count || 0)),
     S = p.variants.filter((H) => H.text).length === 1,
     T = p.choice !== null,
