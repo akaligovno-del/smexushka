@@ -1,3 +1,5 @@
+import { invitationCode, stageComponents } from "./show.js?v=show2";
+import {makeNarrator} from "./narrator.js?v=show2";
 import {
   A as Su,
   B as c0,
@@ -6,10 +8,7 @@ import {
   E as uc,
   F as s0,
   G as El,
-  H as m0,
-  I as d0,
-  T as cu,
-  stopComment,
+  playSpeech, stopSpeech, musicLevels,
   J as ec,
   K as v0,
   M as nc,
@@ -35,7 +34,7 @@ import {
   u as n0,
   v as ac,
   x as gu,
-} from "./part-CBJIJTIM.js?v=room7";
+} from "./part-CBJIJTIM.js?v=show2";
 import { a as $d } from "./part-K37RORLS.js";
 import { a as Ae, b as Ut, c as Jf, d as Oa } from "./part-6PXYKIWU.js";
 var N0 = Ae((k) => {
@@ -12036,7 +12035,7 @@ function Dt({ id: l, avatar: t }) {
   });
 }
 var f = Ut(Oa(), 1),
-  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js")),
+  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=show2")),
   jd = (l) => {
     try {
       return ec(JSON.parse(zu(l, !0)));
@@ -12094,6 +12093,7 @@ function Na({ icon: l, label: t, ...a }) {
     children: (0, f.jsx)(l, { strokeWidth: 2.5 }),
   });
 }
+const {Invite, VoteMeter, AudiencePick, AnswerMeter} = stageComponents(C, f, Dt);
 function _h({ g: l }) {
   return (0, f.jsxs)("section", {
     className: "splash " + (l.mobile ? "manual" : ""),
@@ -12168,7 +12168,7 @@ function _h({ g: l }) {
   });
 }
 function qh({ g: l }) {
-  let [t, a] = (0, C.useState)(""),
+  let [t, a] = (0, C.useState)(invitationCode),
     [u, e] = (0, C.useState)(""),
     [n, c] = (0, C.useState)(() => {
       let i = zu("avatar", !0),
@@ -12301,6 +12301,7 @@ function Ch({ s: l, ask: t }) {
             "div",
             {
               className: "slot filled " + (c.ready ? "ready" : ""),
+              style: { "--seat": Dh[c.avatar] },
               children: [
                 (0, f.jsx)(Dt, { id: n, avatar: c.avatar }),
                 (0, f.jsxs)("b", {
@@ -12351,7 +12352,7 @@ function Qh({ g: l, ask: t }) {
     u = a.users.length,
     e = a.me === null,
     [n, c] = (0, C.useState)(!1),
-    [teamMode, setTeamMode] = (0, C.useState)(!1),
+    [specialRound, setSpecialRound] = C.useState(false),
     [i, s] = (0, C.useState)(() => jd("disabled")),
     [d, b] = (0, C.useState)(() => {
       try {
@@ -12362,40 +12363,15 @@ function Qh({ g: l, ask: t }) {
     }),
     g = jd("history"),
     o = Math.max(u, 2),
-    y = nc(i, d).findIndex((p) => p < o),
-    A = nc(i, d).some((p) => p < 8);
+    counts = nc(i, d),
+    mixedCount = counts[0] + counts[1],
+    y = mixedCount < 2*o ? 0 : counts[2] < o ? 2 : -1,
+    A = mixedCount < 16 || counts[2] < 8;
   return (0, f.jsxs)("section", {
     className: "game lobby",
     children: [
       e
-        ? (0, f.jsx)(f.Fragment, {
-            children: (0, f.jsxs)("div", {
-              className: "invite",
-              children: [
-                (0, f.jsxs)("div", {
-                  children: [
-                    (0, f.jsx)("p", {
-                      className: "label",
-                      children:
-                        "\u041A\u043E\u0434 \u043A\u043E\u043C\u043D\u0430\u0442\u044B \xB7 18+",
-                    }),
-                    (0, f.jsx)("div", {
-                      className: "roomcode",
-                      "aria-label": a.code,
-                      children: rd(a.code),
-                    }),
-                  ],
-                }),
-                (0, f.jsxs)("p", {
-                  children: [
-                    "\u041E\u0442\u043A\u0440\u043E\u0439\u0442\u0435 \u044D\u0442\u043E\u0442 \u0441\u0430\u0439\u0442 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435",
-                    (0, f.jsx)("br", {}),
-                    "\u0438 \u0432\u0432\u0435\u0434\u0438\u0442\u0435 \u0448\u0435\u0441\u0442\u044C \u0446\u0438\u0444\u0440.",
-                  ],
-                }),
-              ],
-            }),
-          })
+        ? f.jsx(Invite, {code:a.code})
         : (0, f.jsxs)(f.Fragment, {
             children: [
               (0, f.jsxs)("span", {
@@ -12427,6 +12403,10 @@ function Qh({ g: l, ask: t }) {
           (0, f.jsx)("span", { children: eventTexts[a.eventId] || eventTexts[0] }),
         ],
       }),
+      e && f.jsxs("label", {className:"hint special-toggle",children:[
+        f.jsx("input",{type:"checkbox",checked:specialRound,onChange:ev=>setSpecialRound(ev.target.checked)}),
+        " Спецрежим во втором раунде"
+      ]}),
       e
         ? (0, f.jsxs)("div", {
             className: "actions",
@@ -12442,7 +12422,7 @@ function Qh({ g: l, ask: t }) {
                 icon: l0,
                 disabled: u < 2 || l.busy || y >= 0,
                 onClick: () =>
-                  l.act("start", { disabled: i, history: g, changes: d, teamMode }),
+                  l.act("start", { disabled: i, history: g, changes: d, specialRound }),
                 children:
                   "\u041D\u0430\u0447\u0430\u0442\u044C \u0438\u0433\u0440\u0443",
               }),
@@ -12475,13 +12455,9 @@ function Qh({ g: l, ask: t }) {
           className: "hint",
           children:
             y >= 0
-              ? "\u0420\u0430\u0443\u043D\u0434 " +
-                (y + 1) +
-                " \xB7 \u0412\u043A\u043B\u044E\u0447\u0438 \u0445\u043E\u0442\u044F \u0431\u044B " +
-                o +
-                " \u0432 \u0441\u043F\u0438\u0441\u043A\u0435 \u0432\u043E\u043F\u0440\u043E\u0441\u043E\u0432."
+              ? y === 0 ? "Для раундов 1 и 2 включи всего " + (2*o) + " заданий или больше." : "Для финала включи хотя бы " + o + " заданий."
               : A
-                ? "\u0414\u043B\u044F \u0438\u0433\u0440\u044B \u0432\u0432\u043E\u0441\u044C\u043C\u0435\u0440\u043E\u043C \u043D\u0443\u0436\u043D\u043E 8 \u0437\u0430\u0434\u0430\u043D\u0438\u0439 \u0432 \u043A\u0430\u0436\u0434\u043E\u043C \u0440\u0430\u0443\u043D\u0434\u0435."
+                ? "Для восьмерых нужно 16 заданий в общем списке и 8 в финале."
                 : u < 4
                   ? "\u041C\u043E\u0436\u043D\u043E \u0438\u0433\u0440\u0430\u0442\u044C \u0432\u0434\u0432\u043E\u0451\u043C. \u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u043C \u043E\u0442 4 \u0438\u0433\u0440\u043E\u043A\u043E\u0432. \u0412\u0435\u0434\u0443\u0449\u0438\u0439 \u043C\u043E\u0436\u0435\u0442 \u0432\u043E\u0439\u0442\u0438 \u0441 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430."
                   : u === 8
@@ -12504,7 +12480,7 @@ function Vf({ s: l }) {
           className: "tag modifierTag",
           children: modifierNames[l.modifier] || "Особое правило",
         }),
-      l.extraMode &&
+      l.round===2 && l.extraMode &&
         (0, f.jsx)("span", {
           className: "tag modeTag",
           children: l.extraMode === "news" ? "Новостной раунд" : l.extraMode === "chain" ? "Цепочка ответов" : "Есть нюанс",
@@ -12539,7 +12515,7 @@ function Yh({ g: l, job: t, num: a }) {
     chain = u.extraMode === "chain",
     c = n ? 3 : 1,
     [i, s] = (0, C.useState)(() =>
-      Array.from({ length: c }, (g, o) => zu(e + ":" + o, !0) || ""),
+      Array.from({ length: c }, (g, o) => (zu(e + ":" + o, !0) || "").slice(0,n ? 20 : 30)),
     ),
     d = i.every((g) => g.trim());
   function b(g, o) {
@@ -12554,23 +12530,6 @@ function Yh({ g: l, job: t, num: a }) {
           l.act("answer", { index: t.index, text: n ? i : i[0] }));
     },
     children: [
-      a === 2 &&
-        (0, f.jsxs)("div", {
-          className: "received",
-          role: "status",
-          children: [
-            (0, f.jsx)(ua, { size: 18 }),
-            "\u041F\u0435\u0440\u0432\u044B\u0439 \u043E\u0442\u0432\u0435\u0442 \u043F\u0440\u0438\u043D\u044F\u0442!",
-          ],
-        }),
-      (0, f.jsxs)("p", {
-        className: "label",
-        children: [
-          "\u0417\u0430\u0434\u0430\u043D\u0438\u0435 ",
-          a,
-          " \u0438\u0437 2",
-        ],
-      }),
       (0, f.jsx)("h2", { children: t.prompt }),
       n
         ? (0, f.jsxs)(f.Fragment, {
@@ -12581,8 +12540,7 @@ function Yh({ g: l, job: t, num: a }) {
                   "\u0422\u0440\u0438 \u0447\u0430\u0441\u0442\u0438 \u043E\u0434\u043D\u043E\u0439 \u0448\u0443\u0442\u043A\u0438. \u041F\u043E\u043A\u0430\u0436\u0435\u043C \u043F\u043E \u043E\u0447\u0435\u0440\u0435\u0434\u0438 \u0441 \u043F\u0430\u0443\u0437\u043E\u0439 \u0432 \u0441\u0435\u043A\u0443\u043D\u0434\u0443.",
               }),
               i.map((g, o) =>
-                (0, f.jsx)(
-                  "input",
+                f.jsxs("div", {children:[f.jsx("input",
                   {
                     value: g,
                     onChange: (y) => b(o, y.target.value),
@@ -12596,11 +12554,9 @@ function Yh({ g: l, job: t, num: a }) {
                         "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0435\u043D\u0438\u0435",
                         "\u0420\u0430\u0437\u0432\u044F\u0437\u043A\u0430",
                       ][o],
-                    maxLength: 48,
+                    maxLength: 20,
                     required: !0,
-                  },
-                  o,
-                ),
+                  }), f.jsx("p",{className:"count",children:g.length+" / 20"})]},o),
               ),
             ],
           })
@@ -12608,19 +12564,16 @@ function Yh({ g: l, job: t, num: a }) {
             children: [
               chain && t.previous && (0, f.jsxs)("div", { className: "chainSeed", children: [(0, f.jsx)("b", { children: "Предыдущая часть" }), (0, f.jsx)("span", { children: t.previous })] }),
               (0, f.jsx)("textarea", {
-                maxLength: 80,
+                maxLength: 30,
                 "aria-label":
                   "\u0422\u0432\u043E\u0439 \u043E\u0442\u0432\u0435\u0442",
-                placeholder:
-                  u.round === 2
-                    ? "\u0417\u0430\u043A\u043E\u043D\u0447\u0438 \u0444\u0440\u0430\u0437\u0443\u2026"
-                    : "\u0412\u043F\u0438\u0448\u0438 \u0441\u0432\u043E\u044E \u0448\u0443\u0442\u043A\u0443\u2026",
+                placeholder: "Впиши свою шутку…",
                 value: i[0],
                 onChange: (g) => b(0, g.target.value),
               }),
               (0, f.jsxs)("p", {
                 className: "count",
-                children: [i[0].length, " / 80"],
+                children: [i[0].length, " / 30"],
               }),
             ],
           }),
@@ -12650,14 +12603,14 @@ function Xh({ g: l, ask: t }) {
               (0, f.jsx)("h1", {
                 children: [
                   "\u0412\u0440\u0435\u043C\u044F \u0448\u0443\u0442\u0438\u0442\u044C!",
-                  "\u0417\u0430\u043A\u043E\u043D\u0447\u0438 \u0444\u0440\u0430\u0437\u0443!",
+                  "Второй раунд!",
                   "\u0428\u0443\u0442\u043A\u0430 \u0432 \u0442\u0440\u0438 \u0445\u043E\u0434\u0430!",
                 ][a.round - 1],
               }),
               (0, f.jsx)("p", {
                 children: [
-                  "\u0414\u0432\u0430 \u0432\u043E\u043F\u0440\u043E\u0441\u0430 \u043D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435. \u041F\u0440\u0438\u0434\u0443\u043C\u0430\u0439\u0442\u0435 \u0434\u0432\u0430 \u0441\u043C\u0435\u0448\u043D\u044B\u0445 \u043E\u0442\u0432\u0435\u0442\u0430.",
-                  "\u0417\u0430\u043A\u043E\u043D\u0447\u0438\u0442\u0435 \u0434\u0432\u0430 \u043F\u0440\u0435\u0434\u043B\u043E\u0436\u0435\u043D\u0438\u044F. \u0417\u0430 \u0433\u043E\u043B\u043E\u0441\u0430 \u0438 \u043F\u043E\u0431\u0435\u0434\u0443 \u2014 \u0434\u0432\u043E\u0439\u043D\u044B\u0435 \u043E\u0447\u043A\u0438.",
+                  "Ответьте на вопрос или продолжите фразу на телефоне.",
+                  "Придумайте смешные ответы. За голоса и победу — двойные очки.",
                   "\u0414\u0432\u0430 \u0432\u043E\u043F\u0440\u043E\u0441\u0430. \u041F\u043E \u0442\u0440\u0438 \u0447\u0430\u0441\u0442\u0438 \u0432 \u043A\u0430\u0436\u0434\u043E\u043C \u043E\u0442\u0432\u0435\u0442\u0435. \u0412\u0441\u0435 \u043E\u0447\u043A\u0438 \u0443\u0442\u0440\u0430\u0438\u0432\u0430\u044E\u0442\u0441\u044F!",
                 ][a.round - 1],
               }),
@@ -13038,7 +12991,7 @@ function Vh({ g: l, ask: t }) {
                 B
                   ? (0, f.jsx)(yl, {
                       className: "dark",
-                      disabled: !i || (!!b && !y) || l.busy,
+                      disabled: !i || (!!b && !y) || l.busy || l.reading,
                       onClick: () => l.act("next"),
                       children: M
                         ? m
@@ -13055,16 +13008,7 @@ function Vh({ g: l, ask: t }) {
             })
           : (0, f.jsxs)(f.Fragment, {
               children: [
-                (0, f.jsxs)("p", {
-                  className: "rowtitle",
-                  children: [
-                    (0, f.jsx)(Su, {}),
-                    "\u041F\u0440\u043E\u0433\u043E\u043B\u043E\u0441\u043E\u0432\u0430\u043B\u0438 ",
-                    p.voted,
-                    " \u0438\u0437 ",
-                    p.eligible,
-                  ],
-                }),
+                B && f.jsx(VoteMeter,{room:p}),
                 B && (0, f.jsx)(wd, { g: l, ask: t }),
               ],
             }),
@@ -13075,14 +13019,7 @@ function Kd({ s: l }) {
   let t = l.users.filter((a) => !a.ready);
   return (0, f.jsxs)(f.Fragment, {
     children: [
-      (0, f.jsxs)("div", {
-        className: "rowtitle",
-        children: [
-          (0, f.jsx)(c0, {}),
-          "\u041E\u0441\u0442\u0430\u043B\u043E\u0441\u044C \u043E\u0442\u0432\u0435\u0442\u0438\u0442\u044C \xB7 ",
-          t.length,
-        ],
-      }),
+      f.jsx(AnswerMeter,{room:l,remaining:t.length}),
       (0, f.jsx)("div", {
         className: "hub",
         style: { "--count": l.users.length },
@@ -13294,6 +13231,7 @@ function xh({ g: l }) {
           fallback: null,
           children: (0, f.jsx)(Jd, { phase: t.phase, step: t.step }),
         }),
+      u && a && A && !o && t.highlights?.length > 0 && f.jsx(AudiencePick,{room:t}),
       o &&
         (0, f.jsxs)("div", {
           className: "ceremony",
@@ -13334,6 +13272,7 @@ function xh({ g: l }) {
                   className: "superScore",
                   children: [p[0].score, " \u043E\u0447\u043A\u043E\u0432"],
                 }),
+                t.highlights?.length > 0 && f.jsx(AudiencePick,{room:t}),
                 (0, f.jsx)(yl, {
                   className: "dark",
                   onClick: () => y(!1),
@@ -13363,7 +13302,7 @@ function xh({ g: l }) {
     ],
   });
 }
-const musicScenes = {menu:1,lobby:2,write:3,show:4,vote:4,reveal:5,board:6,end:7};
+const musicScenes = {menu:1,lobby:2,write:3,show:11,vote:4,reveal:5,board:6,end:7};
 function level(name) {
   try {
     const value = localStorage.getItem("smeshakushki-"+name+"-volume");
@@ -13373,22 +13312,26 @@ function level(name) {
 }
 function useStageAudio(game) {
   const phase = game.room?.phase || "menu";
-  const track = musicScenes[phase] || 1;
-  const enabled = game.sound && !game.room?.paused && !game.restoring;
+  const round = game.room?.round || 1;
+  const track = phase === "write" ? ([3,8,9][round-1] || 3)
+    : phase === "vote" && round >= 2 ? 10 : musicScenes[phase] || 1;
+  const enabled = (!game.room || game.room.me === null) && game.sound && !game.room?.paused && !game.restoring;
   C.useEffect(()=>{
     const audio = document.getElementById("bgMusic");
     if (audio.dataset.track !== String(track)) {
       audio.dataset.track = String(track);
-      audio.src = "./music/"+track+".mp3";
+      audio.loop = track !== 7 && track !== 11;
+      audio.src = "./music/"+track+".mp3?v=music1";
     }
-    function sync() {
-      const volume = level("music");
+    function sync(event) {
+      if (event?.type === "narrating") audio.dataset.speaking = event.detail ? "1" : "0";
+      const volume = level("music") * (musicLevels[track] || 1) * (audio.dataset.speaking === "1" ? 0.30 : 1);
       audio.volume = volume/100;
       if (!enabled || document.hidden || !volume) { audio.pause(); return; }
-      if (audio.paused && !audio.error) audio.play().catch(()=>{});
+      if (audio.paused && !audio.ended && !audio.error) audio.play().catch(()=>{});
     }
     sync();
-    const events = ["pointerdown","click","keydown","visibilitychange","music-volume"];
+    const events = ["pointerdown","click","keydown","visibilitychange","music-volume","narrating"];
     events.forEach(event=>document.addEventListener(event,sync));
     return ()=>{ events.forEach(event=>document.removeEventListener(event,sync)); audio.pause(); };
   },[track,enabled]);
@@ -13683,6 +13626,33 @@ function Lh({ g: l, q: t, ask: a }) {
     }),
   });
 }
+function PlayerControls({game}) {
+  const room = game.room;
+  let content = null;
+  if (!room.paused && room.phase === "write") {
+    const job = room.jobs?.find(item => !item.text);
+    if (job) content = f.jsx("section", {className:"game write",
+      children:f.jsx(Yh, {g:game,job}, room.step+"-"+job.index)});
+  } else if (!room.paused && room.phase === "vote" && room.canVote && room.choice === null) {
+    const duo = room.users.length === 2;
+    content = f.jsxs("section", {className:"game voting"+(room.round===3?" triple":""),children:[
+      f.jsx("h2",{className:"prompt",children:room.prompt}),
+      f.jsx("div",{className:"versus",children:room.variants.filter(v=>!v.mine && v.text).map(v=>
+        f.jsxs("button",{type:"button",className:"bubble selectable",disabled:game.busy,
+          onClick:()=>game.act("vote",{index:v.index}), children:[
+            f.jsx("span",{className:"letter",children:Hh[v.index]}),
+            f.jsx("span",{className:"answer",children:Array.isArray(v.text)?f.jsx(Gh,{parts:v.text}):v.text}),
+            duo && f.jsx("span",{className:"duoLike",children:"Смешно!"})
+          ]}, v.index))}),
+      duo && f.jsx(yl,{disabled:game.busy,onClick:()=>game.act("vote",{index:-1}),children:"Пас"})
+    ]},room.step);
+  }
+  return f.jsxs("main",{className:"personal controller "+(content?room.phase:"waiting")+" round"+room.round,children:[
+    content && f.jsx("div",{className:"scene",children:content}),
+    game.offline ? f.jsx("div",{className:"status offline",role:"status",children:"Восстанавливаем связь…"})
+      : content && game.message && f.jsx("div",{className:"status",role:"alert",children:game.message})
+  ]});
+}
 function Rf() {
   let l = h0(),
     t = l.room,
@@ -13705,32 +13675,24 @@ function Rf() {
     (0, C.useEffect)(() => {
       (u(null), window.scrollTo(0, 0));
     }, [t?.step, t?.paused]));
-  let d =
-    c && !t.paused && ["show", "vote", "reveal"].includes(t.phase)
-      ? t.voiceId
-      : null;
+  const [reading, setReading] = C.useState(false);
+  const narrator = C.useMemo(()=>makeNarrator(playSpeech,stopSpeech,setReading),[]);
+  l.reading = reading;
+  C.useEffect(()=>()=>narrator.reset(),[narrator]);
+  C.useEffect(()=>{
+    function refresh() {
+      narrator.update(c && l.sound && !document.hidden ? t : null);
+    }
+    refresh();
+    document.addEventListener("visibilitychange",refresh);
+    return ()=>document.removeEventListener("visibilitychange",refresh);
+  },[narrator,t?.code,t?.step,t?.phase,t?.paused,c,l.sound]);
   ((0, C.useEffect)(() => {
-    if (!(!d || !l.sound)) return (d0(d), m0);
-  }, [d, l.sound]),
-    (0, C.useEffect)(() => {
-      if (
-        !c ||
-        !t ||
-        !l.sound ||
-        t.paused ||
-        !["write", "vote"].includes(t.phase)
-      )
-        return;
-      let delay = t.phase === "write" ? 8500 : 5200,
-        timers = [
-          setTimeout(() => El("waiting"), delay),
-          setTimeout(() => El("bounce", 0), delay + 1050),
-          setTimeout(() => {
-            if (!document.hidden) cu(1 + Math.floor(Math.random() * 24));
-          }, delay + 700 + Math.random()*6500),
-        ];
-      return () => {timers.forEach(clearTimeout); stopComment();};
-    }, [t?.step,t?.phase,t?.paused,l.sound,c]),
+    if (!c || !l.sound || t.paused || !["write","vote"].includes(t.phase)) return;
+    const delay = t.phase==="write" ? 8500 : 5200;
+    const timers = [setTimeout(()=>El("waiting"),delay),setTimeout(()=>El("bounce",0),delay+1050)];
+    return ()=>timers.forEach(clearTimeout);
+  },[t?.step,t?.phase,t?.paused,l.sound,c]),
     (0, C.useEffect)(() => {
       if (!window.visualViewport) return;
       let g;
@@ -13776,6 +13738,7 @@ function Rf() {
       );
     }
   }
+  if (i && t.phase !== "lobby") return f.jsx(PlayerControls,{game:l});
   return (0, f.jsxs)("main", {
     onClickCapture: (g) => {
       g.target.closest("button") && (s0(), l.sound && El("tap"));
