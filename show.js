@@ -84,12 +84,7 @@ export function stageComponents(React,jsx,Avatar) {
       h("strong",null,count+" / "+total));
   }
   function VoteMeter({room}) {
-    return h(React.Fragment,null,
-      h("p",{className:"deviceVotePrompt"},"Выбери лучший вариант на своём устройстве!"),
-      h("div",{className:"ballots",role:"status"},
-        h("div",{"aria-hidden":true},Array.from({length:room.eligible},(_,i)=>
-          h("span",{key:i,className:i<room.voted?"cast":""},i<room.voted?"✓":"?"))),
-        h("strong",null,"Проголосовали "+room.voted+" из "+room.eligible)));
+    return h("p",{className:"deviceVotePrompt"},"Выбери лучший вариант на своём устройстве!");
   }
   function AudiencePick({room}) {
     const [index,setIndex]=React.useState(0);
@@ -135,7 +130,7 @@ export function stageComponents(React,jsx,Avatar) {
 
 async function drawPoster(canvas,item,author) {
   const avatar=new Image();
-  avatar.src="./avatars/"+(author.avatar+1)+".png";
+  avatar.src="./avatars/"+(author.avatar+1)+".webp";
   await Promise.all([avatar.decode().catch(()=>{}),document.fonts.ready]);
   const ctx=canvas.getContext("2d");
   const ink="#1d1719";

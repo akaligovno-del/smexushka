@@ -1,5 +1,7 @@
+import { readOptions } from "./roles.js?v=roles1";
+import { roleComponents, boardPlan } from "./role-ui.js?v=roles1";
 import { invitationCode, stageComponents } from "./show.js?v=clayduel4";
-import {makeNarrator} from "./narrator.js?v=clayduel4";
+import {makeNarrator} from "./narrator.js?v=roles1";
 import {
   A as Su,
   B as c0,
@@ -34,7 +36,7 @@ import {
   u as n0,
   v as ac,
   x as gu,
-} from "./part-CBJIJTIM.js?v=evenplayers1";
+} from "./part-CBJIJTIM.js?v=roles1";
 import { a as $d } from "./part-K37RORLS.js";
 import { a as Ae, b as Ut, c as Jf, d as Oa } from "./part-6PXYKIWU.js";
 var N0 = Ae((k) => {
@@ -12034,7 +12036,7 @@ function Dt({ id: l, avatar: t }) {
   return (0, W.jsx)("img", {
     className: "face",
     style: {"--face-delay": `${-(Number.isInteger(l)?l:0)*0.71}s`},
-    src: "./avatars/" + (a + 1) + ".png",
+    src: "./avatars/" + (a + 1) + ".webp",
     alt: "",
     loading: "lazy",
     draggable: !1,
@@ -12042,7 +12044,7 @@ function Dt({ id: l, avatar: t }) {
   });
 }
 var f = Ut(Oa(), 1),
-  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=evenplayers1")),
+  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=roles1")),
   jd = (l) => {
     try {
       return ec(JSON.parse(zu(l, !0)));
@@ -12101,6 +12103,8 @@ function Na({ icon: l, label: t, ...a }) {
   });
 }
 const {Invite, VoteMeter, AudiencePick, AnswerMeter} = stageComponents(C, f, Dt);
+const {RoleSettings, PersonalInfo, HostRoles, RoleBoard, DuelBonuses} =
+  roleComponents(C, Dt, xf, El, Jd, AudiencePick, gu);
 function _h({ g: l }) {
   return (0, f.jsxs)("section", {
     className: "splash " + (l.mobile ? "manual" : ""),
@@ -12153,7 +12157,7 @@ function _h({ g: l }) {
                   (0, f.jsxs)("span", {
                     children: [
                       (0, f.jsx)(Su, {}),
-                      "2\u20138 \u0438\u0433\u0440\u043E\u043A\u043E\u0432",
+                      "4\u20138 \u0438\u0433\u0440\u043E\u043A\u043E\u0432",
                     ],
                   }),
                   (0, f.jsx)("i", {}),
@@ -12285,7 +12289,7 @@ function qh({ g: l }) {
                     "aria-pressed": n === i,
                     onClick: () => c(i),
                     children: (0, f.jsx)("img", {
-                      src: "./avatars/" + (i + 1) + ".png",
+                      src: "./avatars/" + (i + 1) + ".webp",
                       alt: "\u0410\u0432\u0430\u0442\u0430\u0440 " + (i + 1),
                       draggable: !1,
                     }),
@@ -12399,6 +12403,20 @@ function Qh({ g: l, ask: t }) {
     mixedCount = counts[0] + counts[1],
     y = mixedCount < 2*o ? 0 : counts[2] < o ? 2 : -1,
     A = mixedCount < 16 || counts[2] < 8;
+  const [roleOptions, setRoleOptions] = C.useState(readOptions);
+  const [roleMenu, openRoles] = C.useState(false);
+  const neededRoles = o + o%2;
+  const tooFewRoles = roleOptions.enabled && roleOptions.pool.length < neededRoles;
+  if (!e) {
+    return (0, f.jsx)("section", {
+      className: "game lobby mobileLobbyWait",
+      children: (0, f.jsx)("button", {
+        className: "btn dark waitingPill",
+        disabled: true,
+        children: "Ждём старта",
+      }),
+    });
+  }
   return (0, f.jsxs)("section", {
     className: "game lobby",
     children: [
@@ -12449,12 +12467,17 @@ function Qh({ g: l, ask: t }) {
                 onClick: () => c(!0),
                 children: "\u0412\u043E\u043F\u0440\u043E\u0441\u044B",
               }),
+              f.jsxs("button",{type:"button",className:"btn small rk-trigger",
+                "aria-haspopup":"dialog", "aria-label":"Роли", onClick:()=>openRoles(true),
+                children:[f.jsx("span",{"aria-hidden":true,children:"🎭"}),"Роли",
+                  f.jsx("span",{className:"rk-count"+(tooFewRoles?" rk-bad":""),children:roleOptions.enabled ? roleOptions.pool.length:"выкл."})]}),
               (0, f.jsx)(yl, {
                 className: "dark",
                 icon: l0,
-                disabled: ![4, 6, 8].includes(u) || l.busy || y >= 0,
+                disabled: ![4, 6, 8].includes(u) || l.busy || y >= 0 || tooFewRoles,
                 onClick: () =>
-                  l.act("start", { disabled: i, history: g, changes: d, specialRound: false }),
+                  l.act("start", { disabled: i, history: g, changes: d, specialRound: false,
+                    rolesEnabled:roleOptions.enabled,enabledRoles:roleOptions.pool }),
                 children:
                   "\u041D\u0430\u0447\u0430\u0442\u044C \u0438\u0433\u0440\u0443",
               }),
@@ -12464,6 +12487,10 @@ function Qh({ g: l, ask: t }) {
             children:
               "\u0418\u0433\u0440\u0430 \u043D\u0430\u0447\u043D\u0451\u0442\u0441\u044F, \u043A\u043E\u0433\u0434\u0430 \u0432\u0435\u0434\u0443\u0449\u0438\u0439 \u043D\u0430\u0436\u043C\u0451\u0442 \xAB\u041D\u0430\u0447\u0430\u0442\u044C \u0438\u0433\u0440\u0443\xBB.",
           }),
+      e && roleMenu && f.jsx(RoleSettings,{options:roleOptions,setOptions:setRoleOptions,
+        needed:neededRoles,onClose:()=>openRoles(false)}),
+      e && tooFewRoles && f.jsx("p",{className:"rk-warning",role:"alert",
+        children:"Ролей не хватает. Включи ещё "+(neededRoles-roleOptions.pool.length)+" или выключи роли для всей партии."}),
       e &&
         n &&
         (0, f.jsx)(C.Suspense, {
@@ -12482,7 +12509,7 @@ function Qh({ g: l, ask: t }) {
             needed: o,
           }),
         }),
-      e &&
+      e && !tooFewRoles &&
         (0, f.jsx)("p", {
           className: "hint",
           children: u < 4 ? "Минимум игроков — 4. Нужно ещё " + (4-u) + "." : u % 2 !== 0 ? "Нужно чётное количество игроков: 4, 6 или 8." : y >= 0 ? (y === 0 ? "Для раундов 1 и 2 включи всего " + (2*o) + " заданий или больше." : "Для финала включи хотя бы " + o + " заданий.") : "Можно начинать! Допустимое количество игроков: 4, 6 или 8.",
@@ -12708,6 +12735,8 @@ function Vh({ g: l, ask: t }) {
     b = a.variants?.find((H) => H.gift > 0),
     [g, o] = (0, C.useState)(!1),
     [y, A] = (0, C.useState)(!1);
+  const hasBonuses = a.phase==="reveal" && a.me===null && Object.keys(a.bonuses || {}).length > 0;
+  const [bonusStep, advanceBonus] = C.useState(0);
   const giftTotal = b ? a.variants.reduce((sum, item) => sum + (item.count || 0), 0) : 0;
   const giftPercent = b && giftTotal ? Math.round((b.count * 100) / giftTotal) : 80;
   const giftText = b ? (Array.isArray(b.text) ? b.text.join(" ") : b.text) : "";
@@ -12715,6 +12744,11 @@ function Vh({ g: l, ask: t }) {
     ((0, C.useEffect)(() => {
       let H = [],
         Wl = (Xl, ct) => H.push(setTimeout(ct, Xl));
+      if (hasBonuses) {
+        const showAt = (b ? 5800 : 3740) + d.length*500;
+        Wl(showAt,()=>{advanceBonus(1); El("gift");});
+        Wl(showAt+1120,()=>{advanceBonus(2); El("points");});
+      }
       if (a.phase === "vote" && a.me === null)
         for (let Xl = 0; Xl < 2; Xl++) Wl(380 + Xl * 650, () => El("landing", Xl, Xl));
       if (a.phase === "reveal" && a.me === null) for (let Xl = 0; Xl < 3; Xl++) Wl(480 + Xl * 1e3, () => El("beat", Xl));
@@ -12787,6 +12821,7 @@ function Vh({ g: l, ask: t }) {
   return (0, f.jsxs)("section", {
     className:
       "game voting " +
+      (hasBonuses && (g || bonusStep) ? "rk-feature " : "") +
       (v ? "revealed " : "") + (p.phase === "vote" ? "landing-stage " : "") +
       (v && u === d.length && !n ? "tension " : "") +
       (m ? "triple " : "") +
@@ -12961,9 +12996,10 @@ function Vh({ g: l, ask: t }) {
         }),
       E
         ? (0, f.jsx)("p", {
-            className: "rowtitle",
+            className: "rowtitle stageCue",
+            role: "status",
             children:
-              "\u0421\u0435\u0439\u0447\u0430\u0441 \u043D\u0430\u0447\u043D\u0451\u0442\u0441\u044F \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u0430\u043D\u0438\u0435\u2026",
+              "\u041F\u0440\u0438\u0433\u043E\u0442\u043E\u0432\u044C\u0442\u0435\u0441\u044C\u2026 \u0441\u0435\u0439\u0447\u0430 \u043D\u0430\u0447\u043D\u0451\u0442\u0441\u044F \u0433\u043E\u043B\u043E\u0441\u043E\u0432\u0430\u043D\u0438\u0435",
           })
         : v
           ? (0, f.jsxs)(f.Fragment, {
@@ -12976,7 +13012,9 @@ function Vh({ g: l, ask: t }) {
                     fallback: null,
                     children: (0, f.jsx)(Jd, { phase: "reveal", step: p.step }),
                   }),
-                g && b
+                bonusStep
+                  ? f.jsx(DuelBonuses,{room:p,showTotal:bonusStep===2})
+                  : g && b
                   ? (0, f.jsxs)("div", {
                       className: "giftLine",
                       role: "status",
@@ -13062,7 +13100,7 @@ function Vh({ g: l, ask: t }) {
                 B
                   ? (0, f.jsx)(yl, {
                       className: "dark",
-                      disabled: !i || (!!b && !y) || l.busy || l.reading,
+                      disabled: !i || (!!b && !y) || (hasBonuses && bonusStep < 2) || l.busy || l.reading,
                       onClick: () => l.act("next"),
                       children: M
                         ? m
@@ -13700,7 +13738,7 @@ function Lh({ g: l, q: t, ask: a }) {
     }),
   });
 }
-function PlayerControls({game}) {
+function PlayerControls({game,ask,dialog}) {
   const room = game.room;
   let content = null;
   if (!room.paused && room.phase === "write") {
@@ -13721,7 +13759,10 @@ function PlayerControls({game}) {
       duo && f.jsx(yl,{disabled:game.busy,onClick:()=>game.act("vote",{index:-1}),children:"Пас"})
     ]},room.step);
   }
-  return f.jsxs("main",{className:"personal controller "+(content?room.phase:"waiting")+" round"+room.round,children:[
+  const playing=room.phase!=="end";
+  return f.jsxs("main",{className:"personal controller "+(content?room.phase:"waiting")+" round"+room.round+(playing?" rk-mobile":""),children:[
+    playing && f.jsx(PersonalInfo,{room,onExit:()=>ask({type:"exit"})},room.code+"-"+room.step),
+    playing && dialog?.type==="exit" && f.jsx(Lh,{q:dialog,ask,g:game}),
     content ? f.jsx("div",{className:"scene",children:content}) : f.jsx("h1",{className:"controller-wait-title",children:"Смотри на экран ведущего"}),
     game.offline ? f.jsx("div",{className:"status offline",role:"status",children:"Восстанавливаем связь…"})
       : content && game.message && f.jsx("div",{className:"status",role:"alert",children:game.message})
@@ -13783,8 +13824,8 @@ function Rf() {
     const timer = setTimeout(()=>{
       if(document.hidden) return;
       setLiftKey(showKey);
-      advance = setTimeout(()=>{if(!document.hidden) l.act("next");},850);
-    }, l.sound && !mobileAudioOff ? 550 : 2300);
+      advance = setTimeout(()=>{if(!document.hidden) l.act("next");},1800);
+    }, l.sound && !mobileAudioOff ? 950 : 1800);
     const visibility = ()=>{if(document.hidden){clearTimeout(timer);clearTimeout(advance);} else if(!reading){setLiftKey(showKey);advance=setTimeout(()=>l.act("next"),850);}};
     document.addEventListener("visibilitychange",visibility);
     return ()=>{clearTimeout(timer);clearTimeout(advance);document.removeEventListener("visibilitychange",visibility);};
@@ -13792,7 +13833,8 @@ function Rf() {
   C.useEffect(()=>()=>narrator.reset(),[narrator]);
   C.useEffect(()=>{
     function refresh() {
-      narrator.update(c && l.sound && !mobileAudioOff ? t : null, document.hidden);
+      const scene = t?.phase==="end" && t.roundPoints ? {...t,roleAwardAt:boardPlan(t).award} : t;
+      narrator.update(c && l.sound && !mobileAudioOff ? scene : null, document.hidden);
     }
     refresh();
     document.addEventListener("visibilitychange",refresh);
@@ -13849,7 +13891,7 @@ function Rf() {
       );
     }
   }
-  if (i && t.phase !== "lobby") return f.jsx(PlayerControls,{game:l});
+  if (i && t.phase !== "lobby") return f.jsx(PlayerControls,{game:l,ask:u,dialog:a});
   return (0, f.jsxs)("main", {
     onClickCapture: (g) => {
       g.target.closest("button") && (s0(), l.sound && El("tap"));
@@ -13897,6 +13939,7 @@ function Rf() {
           (0, f.jsxs)("div", {
             className: "tools",
             children: [
+              c && t.hands && f.jsx(HostRoles,{room:t},t.code+"-"+t.step),
               c &&
                 t.round > 0 &&
                 t.phase !== "end" &&
@@ -13916,7 +13959,7 @@ function Rf() {
                     "\u041F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u043F\u043E\u043A\u0430\u0437",
                   onClick: () => u({ type: "next", step: t.step }),
                 }),
-              t &&
+              t && !(i && t.phase === "lobby") &&
                 (0, f.jsx)(Na, {
                   icon: lc,
                   label:
@@ -14009,7 +14052,7 @@ function Rf() {
                       ? (0, f.jsx)(Xh, { g: l, ask: u })
                       : ["vote", "reveal", "show"].includes(t.phase)
                         ? (0, f.jsx)(Vh, { g: l, ask: u })
-                        : (0, f.jsx)(xh, { g: l })
+                        : t.roundPoints ? f.jsx(RoleBoard,{game:l}) : (0, f.jsx)(xh, { g: l })
                   : l.join
                     ? (0, f.jsx)(qh, { g: l })
                     : (0, f.jsx)(_h, { g: l }),

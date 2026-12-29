@@ -1,3 +1,5 @@
+import { deal, beginRound, markReady, scoreDuel, finishRound, attachRoles } from "./roles.js?v=roles1";
+import { pocket, validPocket, sealCard, openCard } from "./role-pocket.js?v=roles1";
 import { invitationCode, collectHighlights } from "./show.js?v=audiofix3";
 import { b as re, c as se } from "./part-6PXYKIWU.js";
 var ce = re(se(), 1);
@@ -719,7 +721,8 @@ function M(e, a = 0, t = 0) {
     case "write":
       (C(180, 2400, 0.46, 0.16),
         c(110, 510, 0.28, 0.16),
-        c(330, 125, 0.18, 0.17, 0.17, "triangle"));
+        c(330, 125, 0.18, 0.17, 0.17, "triangle"),
+        c(390, 780, 0.14, 0.07, 0.12, "sine"));
       break;
     case "beat":
       (c(300 + a * 64, 90 + a * 20, 0.23, 0.22),
@@ -728,10 +731,12 @@ function M(e, a = 0, t = 0) {
     case "vote":
       (C(780, 4500, 0.3, 0.095),
         c(480, 170, 0.15, 0.15, 0.04),
-        c(670, 230, 0.15, 0.13, 0.19));
+        c(670, 230, 0.15, 0.13, 0.19),
+        c(360, 740, 0.12, 0.06, 0.28, "triangle"));
       break;
     case "reveal":
-      (C(2900, 290, 0.39, 0.2), c(250, 70, 0.36, 0.23, 0.1, "triangle"));
+      (C(2900, 290, 0.39, 0.2), c(250, 70, 0.36, 0.23, 0.1, "triangle"),
+        c(520, 1040, 0.16, 0.08, 0.38, "sine"));
       break;
     case "voter": {
       let u = (t ? 490 : 380) + a * 31;
@@ -1272,6 +1277,7 @@ function Ma(e, a) {
     e.order = U(e.users.map((o) => o.id));
   }
   for (let o of e.users) o.before = o.score;
+  beginRound(e);
   e.previousOrder =
     e.round === 1
       ? U(e.order)
@@ -1315,17 +1321,16 @@ function Le(e, a) {
       B = z > 0 && i * 100 >= z * 80 ? P / 5 : 0,
       Q = B ? U(e.users.filter((g) => g.id !== l))[0].id : null,
       V = P + B;
-    return (
-      (e.users.find((g) => g.id === l).score += V),
-      { count: i, points: V, voters: f, gift: B, giver: Q }
-    );
+    return { count: i, points: V, voters: f, gift: B, giver: Q };
   })),
+    scoreDuel(e,t),
     collectHighlights(e,t),
     O(e, "reveal", a));
 }
 function la(e, a) {
   for (e.votes = {}; G(e) && !pe(e).length;) e.pos++;
   if (!G(e)) {
+    finishRound(e);
     O(e, e.round === 3 ? "end" : "board", a);
     return;
   }
@@ -1400,7 +1405,8 @@ function Da(e, a, t) {
     const freeId = [0, 1, 2, 3, 4, 5, 6, 7].find(
       (i) => !e.users.some((S) => S.id === i),
     );
-    e.users.push({ id: freeId, key: d, name: r, avatar: f, score: 0 });
+    e.users.push({ id: freeId, key: d, name: r, avatar: f, score: 0,
+      ...(crypto.subtle && validPocket(a.publicPart) ? {publicPart:a.publicPart} : {}) });
     return;
   }
   if (
@@ -1471,6 +1477,7 @@ function Da(e, a, t) {
         ),
           (r.answers[l.id] = f));
       }
+      if (Aa(e,l.id)) markReady(e,l.id);
       ht(e) && la(e, t);
       return;
     }
@@ -1514,6 +1521,7 @@ function Da(e, a, t) {
         "Нужно 4, 6 или 8 игроков.",
       ),
         Ct(e, a),
+        L(a.rolesEnabled === false || deal(e,a.enabledRoles,U), "Включи как минимум по одной уникальной роли на каждого игрока.", 409),
         (e.highlights = []),
         (e.timed = !1),
         (e.extraMode = null),
@@ -1521,14 +1529,15 @@ function Da(e, a, t) {
         Ma(e, t));
     else if (u === "next") Ba(e, t);
     else if (u === "reset")
-      ((e.round = 0),
+      ((e.roles = null),
+        (e.round = 0),
         (e.pos = 0),
         (e.votes = {}),
         (e.questions = []),
         (e.highlights = []),
         (e.extraMode = null),
         (e.eventId = null),
-        e.users.forEach((r) => (r.score = 0)),
+        e.users.forEach((r) => {r.score = 0; r.before = 0;}),
         O(e, "lobby", t));
     else if (u === "close") O(e, "closed", t);
     else
@@ -1573,7 +1582,8 @@ function Ra(e, a, t) {
     ),
   };
   if (
-    (u && e.history && (o.history = e.history),
+    (attachRoles(e,o),
+    u && e.history && (o.history = e.history),
     u && (e.phase === "end" || e.phase === "board") &&
       (o.previousOrder = e.previousOrder),
     e.phase === "write" &&
@@ -1881,7 +1891,7 @@ function wsOpen(code, signal) {
       resolve(socket);
     };
     socket.onclose = socket.onerror = fail;
-    socket.onmessage = event => {
+    socket.onmessage = async event => {
       if (socket !== wsRoomSocket || typeof event.data !== "string") return;
       let msg;
       try { msg = JSON.parse(event.data); } catch { return; }
@@ -1889,11 +1899,20 @@ function wsOpen(code, signal) {
         if (!msg.req || msg.req.code !== code || event.data.length > 4096 ||
           !(Number.isSafeInteger(msg.seq) || (typeof msg.seq === "string" && /^[a-f0-9]{32}$/.test(msg.seq)))) return;
         const result = ba(msg.req,true);
+        try {
+          if (result.data.personalRole) await sealCard(result.data,ya(w.s,msg.req.key)?.publicPart);
+        } catch { return; }
         if (socket.readyState === 1) socket.send(JSON.stringify({ kind:"response",seq:msg.seq,...result }));
       } else if (msg?.kind === "response") {
         const pending = wsPending.get(msg.seq);
-        if (pending?.socket === socket && Number.isInteger(msg.status) && msg.data)
-          pending.finish(ca(msg.status,msg.data));
+        if (pending?.socket === socket && Number.isInteger(msg.status) && msg.data) {
+          try {
+            await openCard(msg.data, pending.box);
+            pending.finish(ca(msg.status,msg.data));
+          } catch {
+            pending.finish(te(409,"Не удалось открыть карточку. Вернись в браузер, в котором входил в игру."));
+          }
+        }
       }
     };
   });
@@ -1921,6 +1940,9 @@ async function wsTa(e,signal) {
     const result = ba(create ? {action:"state",code,key:e.key} : e,false);
     return ca(result.status,result.data);
   }
+  const box = await pocket(e.key);
+  if (signal.aborted || socket !== wsRoomSocket) return he();
+  if (box && e.action === "join") e.publicPart = box.publicPart;
   // The relay broadcasts replies. Each request must be unique across all devices.
   return new Promise(resolve => {
     const seq = At();
@@ -1933,7 +1955,7 @@ async function wsTa(e,signal) {
       wsPending.delete(seq);
       resolve(response);
     }
-    wsPending.set(seq,{socket,finish});
+    wsPending.set(seq,{socket,finish,box});
     signal.addEventListener("abort",timeout,{once:true});
     try { socket.send(JSON.stringify({kind:"request",seq,req:e})); }
     catch { wsDetach(socket); }
@@ -2017,10 +2039,10 @@ function Nu() {
     (M("error"),
       clearTimeout(na.current),
       r(x),
-      (na.current = setTimeout(() => r(""), /занят/i.test(x) ? 7500 : 4600)));
+      (na.current = setTimeout(() => r(""), /занят/i.test(x) ? 1000 : 4600)));
   }
   function va() {
-    if (mobileAudioOff) return;
+    if (mobileAudioOff || h.current?.player) return;
     (ta(),
       (g.current = !g.current),
       V(g.current),
@@ -2057,6 +2079,7 @@ function Nu() {
           code: y.code,
           player: x === "join",
         };
+        if (p.player) { g.current = false; aa(false); V(false); }
       }
       if (!p) return;
       (F || ((ue.current = !0), d(!0), r(""), ta()), F && (ge.current = !0));
@@ -2205,11 +2228,13 @@ function Nu() {
         V(g.current));
       try {
         h.current = JSON.parse(oe("session"));
+        if (h.current?.player) { g.current = false; aa(false); V(false); }
         let X = JSON.parse(oe("activePlayer", !0));
         !h.current &&
           X?.expires > Date.now() &&
           x &&
           (h.current = { player: !0, key: X.key, code: X.roomCode });
+        if (h.current?.player) { g.current = false; aa(false); V(false); }
       } catch {}
       const invite = invitationCode();
       if (invite && h.current && h.current.code !== invite && h.current.player) h.current = null;

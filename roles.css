@@ -1,0 +1,278 @@
+/* Слой ролей. Селекторы ограничены новыми элементами. */
+.rk-trigger,.rk-host,.rk-phone-bar button,.rk-close,.rk-switch,.rk-shortcuts button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:700 16px/1.16 var(--bold);transition:transform .16s,opacity .16s;
+}
+.screen .lobby .btn.rk-trigger {gap:9px}
+.rk-trigger>span:first-child,.rk-host>span:first-child {font-size:1.25em;line-height:1}
+.rk-count {color:white;background:#382e65;display:inline-grid;place-items:center;
+  min-width:28px;height:26px;padding:2px 6px;border-radius:12px;font:700 13px var(--bold)}
+.rk-count.rk-bad {background:#9e2948}
+.rk-warning {max-width:90%;font:700 15px/1.4 var(--bold);padding:10px 18px;
+  color:#582142;background:#ffd6b6;border-radius:16px;box-shadow:0 4px #571851}
+.rk-host {padding:8px 16px;height:48px;border-radius:22px;margin-right:5px}
+.rk-phone-bar {display:flex;align-items:center;justify-content:space-between;width:100%;position:relative;
+  padding:max(14px,env(safe-area-inset-top)) max(16px,4vw) 8px;z-index:3;flex:none}
+.rk-phone-bar button,.rk-close {
+  padding:0 17px;min-height:44px;background:linear-gradient(145deg,#fff8eb,#e5cda8);
+  color:#2b2041;border:2px solid #704a35;border-radius:21px 18px 23px 16px;
+  box-shadow:inset 2px 3px 4px #fff9,inset -3px -4px 7px #7047192c,0 4px 0 #70452f,0 9px 13px #15145544}
+.rk-phone-bar .rk-exit {margin-left:auto;background:linear-gradient(#fbf6ff,#cfbde9);
+  border-color:#674d8d;box-shadow:inset 2px 3px 4px #fff9,inset -3px -4px 7px #66438444,0 4px #453475,0 9px 13px #15145544}
+.rk-info span {display:grid;place-items:center;border:2px solid;border-radius:50%;width:21px;height:21px;font:bold 16px/1 Georgia,serif}
+main.controller.waiting.rk-mobile {padding:0 0 16px;justify-content:flex-start}
+main.controller.waiting.rk-mobile .controller-wait-title {margin:auto;padding:16px 21px}
+main.controller.rk-mobile .scene {padding-top:17px}
+main.controller.waiting.rk-mobile .controller-wait-title {color:#fff7d9;text-shadow:2px 3px #111737}
+.rk-mobile .prompt {color:#fff7d9;text-shadow:1px 3px #111737}
+
+dialog.rk-panel {width:min(1060px,94vw);max-width:94vw;max-height:92svh;padding:0;
+  overflow:hidden;text-align:left;color:#282143;overscroll-behavior:contain}
+dialog.rk-panel::backdrop {background:#080e3ab8;backdrop-filter:blur(5px)}
+dialog.rk-panel.rk-narrow {width:min(455px,92vw)}
+.rk-frame {display:flex;flex-direction:column;max-height:calc(92svh - 8px);position:relative}
+.rk-head,.rk-options,.rk-footer {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-shrink:0}
+.rk-head {padding:19px 26px 14px;border-bottom:2px solid #58497b30}
+.rk-head h2 {font:700 clamp(28px,3vw,40px)/1.15 var(--big);letter-spacing:.015em;text-transform:uppercase;overflow-wrap:anywhere}
+.rk-kicker {font:700 12px var(--bold);text-transform:uppercase;letter-spacing:.1em;color:#615184;margin:0 0 3px}
+.rk-close {border-radius:50%;height:40px;min-height:40px;width:40px;flex-shrink:0;padding:0 0 3px;font:700 26px/1 var(--bold)}
+.rk-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#74629b transparent;
+  padding:18px 25px 24px;scrollbar-width:thin}
+.rk-scroll p {margin:0;font:700 16px/1.45 var(--sans)}
+.rk-options {flex-wrap:wrap}
+.rk-shortcuts {display:flex;gap:16px}
+.rk-shortcuts button {font-size:14px;border-bottom:1px dashed;padding:5px 0;color:#43306e}
+.rk-shortcuts button:disabled {opacity:.48}
+.rk-switch {font-size:17px;gap:12px}
+.rk-switch>span {position:relative;width:52px;height:29px;border-radius:20px;border:2px solid #382d61;
+  background:#b9aecb;box-shadow:inset 1px 2px 4px #25154851,0 2px 0 #fff8;transition:background .16s}
+.rk-switch>span:after {content:"";position:absolute;inset:2px auto auto 2px;width:19px;height:19px;
+  border-radius:50%;background:#fffaf0;border:1px solid #362859;box-shadow:0 2px 3px #1c074478;transition:transform .18s}
+.rk-switch[aria-checked=true]>span {background:#21bd93}
+.rk-switch[aria-checked=true]>span:after {transform:translateX(23px)}
+.rk-scroll .rk-hint {margin:13px 0 16px;color:#4b4266;font-size:15px}
+.rk-deck {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px}
+.rk-card {min-width:0;display:grid;grid-template-columns:48px minmax(0,1fr) 24px;align-items:center;gap:13px;
+  background:linear-gradient(150deg,#eee9f8,#d6cde9);padding:14px 13px;text-align:left;
+  border:2px solid #8675a2;border-radius:20px 15px 19px 16px;
+  box-shadow:inset -3px -4px 6px #54458022,inset 3px 3px 4px #ffffffbf,0 4px #8374a9;
+  transition:transform .14s,filter .14s;overflow-wrap:anywhere}
+.rk-card:nth-child(3n) {border-radius:17px 21px 15px 20px}
+.rk-card[aria-pressed=true],.rk-card.rk-dealt {background:linear-gradient(145deg,#fffcf2,#fff1d7);color:#32234a;
+  border-color:#966d54;box-shadow:inset -3px -4px 6px #aa632023,inset 3px 3px 4px #fff,0 4px #754a35}
+.rk-card[aria-pressed=false] .rk-emoji,.rk-off {filter:grayscale(.95);opacity:.64}
+.rk-card .rk-copy {display:grid;gap:4px;line-height:1.28}
+.rk-copy strong {font:700 18px/1.15 var(--bold);letter-spacing:-.02em}
+.rk-copy>span {font-size:14px;line-height:1.34;color:#514660}
+.rk-copy b {font-size:15px;color:#5d398b}
+.rk-check {width:23px;height:23px;border:2px solid #72588c;border-radius:8px;display:grid;place-items:center;
+  background:#fff8;align-self:start;font:700 15px/1 var(--bold)}
+.rk-card[aria-pressed=true] .rk-check {background:#16775d;color:white;border-color:#0b533e;box-shadow:inset 0 2px #fff3,0 2px #104438}
+.rk-emoji {display:grid;place-items:center;font-size:30px;width:48px;height:48px;
+  background:linear-gradient(145deg,#f3e5ff,#c0aff2);border-radius:40% 56% 44% 48%;
+  box-shadow:inset 2px 3px 4px #ffffffa6,inset -3px -3px 4px #40367b2e,0 3px #9a7abd}
+.rk-card:nth-child(4n+2) .rk-emoji,.rk-card:nth-child(4n+3) .rk-emoji {background:linear-gradient(140deg,#d9ffef,#6ad2be);box-shadow:inset 3px 4px 5px #fff9,0 3px #3a9986}
+.rk-card.rk-dealt {grid-template-columns:62px minmax(0,1fr)}
+.rk-dealt .face {width:62px;height:74px;object-fit:contain}
+.rk-footer {padding:13px 25px 20px;font:700 15px/1.32 var(--bold);border-top:2px solid #58497b30}
+.rk-footer .rk-short {color:#90214b}
+.rk-footer .btn {padding:10px 24px;min-height:46px;font-size:17px;margin:0;width:auto}
+.rk-private {display:flex;align-items:center;flex-direction:column;gap:13px;text-align:center;padding:0 0 3px}
+.rk-private .rk-emoji {font-size:52px;width:88px;height:88px;transform:rotate(-5deg);margin:3px 0 6px}
+.rk-private h3 {margin:0;font:700 25px/1.08 var(--bold);overflow-wrap:anywhere}
+.rk-private p,.rk-caution p {font-size:17px;text-wrap:pretty}
+.rk-private .btn {margin-top:5px;min-height:48px}
+@media (hover:hover) {
+  .rk-card:not(:disabled):hover,.rk-host:hover,.rk-close:hover,.rk-phone-bar button:hover {transform:translateY(-2px)}
+  .rk-shortcuts button:enabled:hover {color:#115aa6}
+}
+@media(max-width:750px) {
+  .rk-deck {grid-template-columns:1fr}
+  .rk-head {padding:15px 17px 13px}
+  .rk-scroll {padding:15px 16px 21px}
+  .rk-footer {padding:11px 15px 18px;font-size:13px}
+  .rk-footer .btn {min-height:44px!important;padding:8px 18px;font-size:16px}
+  .rk-options {gap:8px}
+  .rk-copy>span {font-size:13px}
+  .rk-copy strong {font-size:16px}
+  .rk-host {height:37px;font-size:14px;padding:6px 9px;margin:0}
+  .rk-card {grid-template-columns:36px minmax(0,1fr) 21px;gap:10px;padding:12px 10px}
+  .rk-card .rk-emoji {font-size:23px;width:36px;height:38px}
+  .rk-check {width:20px;height:20px}
+}
+@media(max-width:630px){.screen header:has(.rk-host){flex-wrap:wrap;justify-content:center}.screen header:has(.rk-host) .tools {flex-shrink:1}}
+/* Когда в дуэли есть бонусы ролей, сначала показываем подарок, затем бонусы. */
+.screen .game.voting.revealed.rk-feature>.versus,.screen .game.voting.revealed.rk-feature>.prompt {display:none}
+.screen .game.voting.revealed.rk-feature {gap:clamp(20px,4vh,58px)}
+.rk-feature .duel {color:#fff5cb;text-shadow:2px 3px #111737}
+.rk-bonus {width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(24px,5vh,60px)}
+.rk-bonus h2 {font:700 clamp(34px,6.1vw,80px)/1.15 var(--big);text-transform:uppercase;color:#ffe28b;
+  text-shadow:3px 4px #7e3c18,0 7px #111737;transform:rotate(-3deg);animation:rk-in .4s both}
+.rk-bonus-row {display:flex;justify-content:center;gap:clamp(13px,1.3vw,23px);flex-wrap:wrap;width:100%}
+.rk-bonus-token {display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:clamp(125px,18%,208px);gap:8px;padding:17px 10px;border-radius:24px 21px 31px 25px;
+  background:linear-gradient(145deg,#fff9e8,#f0d7b6);border:3px solid #8e603d;
+  box-shadow:inset 2px 3px 5px #fff9,inset -3px -5px 7px #7047192c,0 7px #71402f,0 13px 19px #12112f69;
+  animation:rk-in .55s var(--delay) cubic-bezier(.16,.88,.25,1.25) both}
+.rk-bonus-token .face {width:clamp(52px,9vh,115px);height:clamp(52px,9vh,115px);object-fit:contain}
+.rk-bonus-token>span {font:700 clamp(14px,1.28vw,22px)/1.1 var(--bold);overflow-wrap:anywhere}
+.rk-bonus-token>strong {font:700 clamp(30px,min(3.2vw,5.5vh),62px)/1.1 var(--big);color:#156548;
+  animation:rk-in .46s calc(.28s + var(--delay)) backwards}
+.rk-duel-sum {font-size:clamp(12px,1.12vw,18px);color:#584065;min-height:1.5em}
+.rk-duel-sum b {white-space:nowrap}
+@keyframes rk-in {from {transform:scale(.7) translateY(28px);opacity:0}}
+/* Сначала категории над игроками, потом счёт и смена мест. */
+.screen .scene:has(>.rk-board) {padding:8px 2vw max(22px,3vh);min-width:0}
+.screen .game.standings.rk-board {width:min(96vw,1850px);max-width:96vw;
+  gap:clamp(10px,1.8vh,26px);color:#fff7d9;text-shadow:1px 2px #151447}
+.screen .game.standings.rk-board:before {display:none}
+.rk-heading {display:grid;justify-items:center;gap:12px;width:100%}
+.rk-heading .tag {font-size:clamp(13px,1.8vh,20px);padding:7px 16px;text-shadow:none}
+.screen .rk-board .rk-heading h1 {font-size:clamp(31px,min(4.5vw,6.1vh),84px);line-height:1.16;
+  color:#fff1b6;letter-spacing:0;text-shadow:2px 3px #714028,0 6px #101548;max-width:95vw}
+.rk-podium {--face:clamp(58px,min(8.7vw,12.4vh),155px); --rise:clamp(45px,10.5vh,145px);
+  --list:clamp(124px,17vh,207px);--role:0px;--delta:clamp(42px,6.1vh,82px);--plate:clamp(66px,9vh,118px);
+  width:min(100%,calc(var(--players) * 255px));position:relative;
+  height:calc(var(--face) + var(--rise) + var(--list) + var(--role) + var(--delta) + var(--plate) + 10px);
+  color:#262044;text-shadow:none;isolation:isolate}
+.rk-final .rk-podium {--role:clamp(54px,7.2vh,88px)}
+.rk-column {position:absolute;width:calc(100% / var(--players));bottom:0;
+  left:calc(var(--pos) * 100% / var(--players));transition:left .85s cubic-bezier(.36,.03,.21,1);
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  z-index:calc(10 - var(--rank));container-type:inline-size}
+.rk-actor {width:100%;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
+.rk-delta {display:flex;align-items:center;justify-content:center;height:var(--delta);position:relative}
+.rk-delta span {font:700 clamp(20px,min(18cqw,3.8vh),52px)/1 var(--big);background:linear-gradient(145deg,#dcffcc,#8aeac0);
+  color:#135447;white-space:nowrap;border:2px solid #134f4d;border-radius:20px 14px 21px 17px;
+  padding:.15em .42em .22em;box-shadow:inset 2px 3px 4px #fff8,0 3px #123c4e,0 5px 4px #13135245;
+  transform:rotate(-4deg);animation:rk-in .32s cubic-bezier(.23,.82,.22,1.32) both}
+.rk-delta .rk-loss {background:linear-gradient(145deg,#ffedc5,#ff8e86);color:#8b1a3e;border-color:#811d32}
+.rk-photo {position:relative;margin:0 auto -4px;display:grid;place-items:center;
+  width:var(--face);height:var(--face);max-width:86%}
+.rk-photo .face {width:100%;height:100%;position:absolute;object-fit:contain;filter:drop-shadow(2px 4px 0 #161a57aa)}
+.rk-place {position:absolute;right:-3%;bottom:8%;width:clamp(26px,3.9vh,46px);aspect-ratio:1;
+  background:linear-gradient(140deg,#ece6ff,#b69cdc);color:#251c51;display:grid;place-items:center;
+  border:2px solid #4d357d;border-radius:50%;box-shadow:inset 0 3px 2px #fff9,0 3px #302251;
+  font:700 clamp(15px,2.4vh,30px)/1 var(--big)}
+.rk-placed .rk-place-1 {background:linear-gradient(140deg,#fff1ad,#ffbc32);border-color:#9c611c;color:#6b2d16}
+.rk-placed .rk-place-2 {background:linear-gradient(140deg,#fff,#a8d7f4);color:#2c3457;border-color:#254f90}
+.rk-placed .rk-place-3 {background:linear-gradient(140deg,#ffddad,#ed9166);border-color:#8f4a38;color:#592636}
+.rk-placed .rk-actor {animation:rk-hop .8s var(--hop) cubic-bezier(.25,.68,.25,1) both}
+@keyframes rk-hop {0%,100% {transform:none}40% {transform:translateY(-28px) rotate(4deg)}75% {transform:translateY(-7px) rotate(-2deg)}}
+.rk-base {--paint:linear-gradient(133deg,#f8f2ff,#cfb8f3);--edge:#594381;
+  display:flex;flex-direction:column;width:94%;min-width:0;padding:0;
+  border-radius:19px 16px 21px 17px;background:var(--paint);border:3px solid var(--edge);
+  box-shadow:inset 3px 4px 6px #fff9,inset -4px -6px 9px #39226f33,0 6px var(--edge),0 12px 12px #14144a55;
+  transition:transform .18s;overflow:hidden;font-variant-numeric:tabular-nums}
+.rk-base.rk-place-1 {--paint:linear-gradient(130deg,#fff1a8,#ffc654 62%,#ffb340);--edge:#985119}
+.rk-base.rk-place-2 {--paint:linear-gradient(130deg,#f7fcff,#b8dbfb);--edge:#446397}
+.rk-base.rk-place-3 {--paint:linear-gradient(130deg,#ffe4c7,#ef9879);--edge:#99453e}
+.rk-base:enabled:hover {transform:translateY(-4px)}
+.rk-plaque {height:var(--plate);display:grid;align-content:center;justify-items:center;gap:3px;width:100%;padding:5px 4px 1px}
+.rk-plaque b {max-width:100%;overflow-wrap:anywhere;line-height:1.05;font-family:var(--bold);font-size:clamp(12px,min(10cqw,2.1vh),24px);letter-spacing:-.03em}
+.rk-plaque strong {font:700 clamp(22px,min(21cqw,4vh),54px)/1.07 var(--big);letter-spacing:.015em}
+.rk-rise {height:calc(var(--height) * var(--rise));transition:height .85s cubic-bezier(.28,.65,.38,1.09);
+  width:100%;background:repeating-linear-gradient(-40deg,transparent 0 10px,#fff3 10px 19px);
+  mask-image:linear-gradient(transparent,#000 38%)}
+.rk-values {display:grid;grid-template-rows:repeat(5,minmax(0,1fr));height:var(--list);
+  width:100%;padding:7px 6px 9px;gap:2px;background:#fffcf0cb;
+  border-top:2px solid #66406c26;line-height:1.12;font-size:clamp(12px,min(8.8cqw,1.94vh),22px)}
+.rk-values>div {display:flex;justify-content:space-between;align-items:center;gap:2px;padding:2px 6px;border-radius:7px}
+.rk-values>div:nth-child(even) {background:#7063930e}
+.rk-values span {color:#554968}
+.rk-values b {font-family:var(--bold);letter-spacing:-.04em;white-space:nowrap}
+.rk-values>div.rk-lit {background:#aeefc9;color:#125646;animation:rk-ink .35s ease both}
+.rk-values>div.rk-lit.rk-minus {background:#ffbcbb}
+.rk-minus,.rk-details li strong.rk-minus {color:#a21c45}
+@keyframes rk-ink {from {transform:scale(.88)}}
+.rk-reveal {display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:4px 5px;height:var(--role);text-align:left;color:#342555;line-height:1.13;
+  font-size:clamp(12px,min(8.6cqw,1.95vh),21px);overflow-wrap:anywhere}
+.rk-reveal span:not(:only-child) {font-size:1.55em}
+.rk-reveal strong {font-family:var(--bold);letter-spacing:-.03em}
+.rk-done .rk-reveal {animation:rk-in .43s var(--hop) both}
+.rk-bottom {display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:8px}
+.rk-bottom p {font-size:clamp(13px,1.85vh,21px)}
+.rk-board-actions {display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.screen .rk-board .rk-board-actions>.btn,.screen .rk-board .rk-board-actions>.pick-open {
+  margin:0;padding:9px 22px;min-height:clamp(43px,6.4vh,66px);font-size:clamp(16px,2.2vh,25px)}
+.rk-board-actions .pick-open {color:#272044;background:#fff2d6;border:3px solid #794c38;box-shadow:0 5px #6f4436}
+.rk-board-actions .pick-open span {color:#a56414}
+.screen .rk-board .ceremony {color:#2b2041;text-shadow:none;z-index:30}
+.screen .rk-board .heroes {flex-wrap:wrap}
+.rk-champion-role {font-size:clamp(15px,2.35vh,27px);margin-top:5px}
+.screen .rk-board .ceremony .heroes>div {max-width:min(36vw,300px)}
+.screen .rk-board .ceremony .heroes>div:only-child {max-width:80vw}
+.rk-summary {display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}
+.rk-summary>div>strong {display:block;font:700 22px/1.2 var(--bold);margin-bottom:8px}
+.rk-summary .rk-values {font-size:15px;height:auto;border:2px solid #b1a3c8;border-radius:14px}
+.rk-details h3 {font:700 19px/1.12 var(--bold);margin:18px 0 10px}
+.rk-details ul {margin:0;padding:0;list-style:none}
+.rk-details li {display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0;gap:10px;border-top:1px dashed #574a887a}
+.rk-details li>div {display:grid;gap:3px}
+.rk-details li span {font-size:14px;color:#514660}
+.rk-details li strong {font:700 21px var(--bold);color:#155a49}
+.rk-results {display:grid;gap:10px}
+.rk-results details {background:#fff7e6;border:2px solid #967055;box-shadow:0 3px #754a35;
+  border-radius:18px 14px 16px 17px;overflow:hidden}
+.rk-results summary {display:grid;list-style:none;align-items:center;grid-template-columns:32px 54px 1fr auto 26px;
+  gap:10px;font:700 20px/1.2 var(--bold);cursor:pointer;padding:9px 14px;text-align:left}
+.rk-results summary::-webkit-details-marker {display:none}
+.rk-results summary>div {display:grid;gap:3px;overflow-wrap:anywhere}
+.rk-results summary span {font-size:15px;color:#513978}
+.rk-results .face {width:52px;height:54px;object-fit:contain}
+.rk-results summary i {font-style:normal;text-align:center}
+.rk-results details[open] i {transform:rotate(180deg)}
+.rk-results .rk-details {border-top:1px solid #88624955;padding:13px 20px 16px}
+@media(min-width:901px) and (max-width:1200px) {
+  .rk-n8 .rk-values {font-size:clamp(10.5px,1.12vw,13px);padding-inline:3px}
+  .rk-n8 .rk-values>div {padding-inline:2px}
+  .rk-n8 .rk-reveal {font-size:clamp(10.5px,1vw,12px);flex-direction:column;gap:1px;text-align:center}
+}
+@media(max-height:790px) {
+  .screen .game.standings.rk-board {gap:10px}
+  .rk-heading {gap:7px}
+  .rk-heading .tag {padding:5px 13px}
+  .rk-bottom {gap:7px}
+  .rk-podium {--rise:8.2vh;--face:clamp(54px,11vh,90px);--list:clamp(108px,16vh,126px);--plate:clamp(57px,8.5vh,70px)}
+  .rk-final .rk-podium {--role:clamp(49px,7vh,61px)}
+}
+@media(max-width:900px) {
+  .rk-podium {display:grid;height:auto;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:6px 0;--rise:32px;--face:65px;--role:0px;--plate:60px;--list:112px}
+  .rk-final .rk-podium {--role:56px}
+  .rk-podium.rk-n6 {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rk-column {position:relative;left:0;width:100%;order:var(--rank)}
+  .rk-values {font-size:clamp(12px,1.85vw,15px)}
+  .rk-podium .rk-reveal {font-size:clamp(12px,1.87vw,16px)}
+}
+@media(max-width:660px) {
+  .rk-podium,.rk-podium.rk-n6 {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rk-summary {grid-template-columns:1fr}
+  .rk-results summary {grid-template-columns:20px 38px 1fr auto 16px;gap:6px;padding:10px 6px;font-size:15px}
+  .rk-results summary span {font-size:12px}
+  .rk-results .face {width:36px;height:43px}
+  .rk-results .rk-details {padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .rk-board *,.rk-panel *,.rk-bonus * {animation:none!important;transition:none!important}
+}
+/* На ноутбуке все столбцы и кнопки умещаются под шапкой. */
+.rk-panel,.rk-board .pick-dialog,.rk-board .rk-bottom {text-shadow:none}
+.rk-board .rk-bottom p {color:#30224e}
+.screen .rk-board .rk-heading h1 {color:#fff3ce;-webkit-text-stroke:.065em #372049;paint-order:stroke fill}
+@media(min-width:901px){
+  main.screen:has(.rk-board) header {padding-block:1.55vh 4px}
+  main.screen:has(.rk-board) header .miniLogo {width:min(23vw,29vh);height:auto}
+  .screen .rk-board .rk-heading {display:flex;align-items:center;justify-content:center;gap:22px;min-height:7.6vh}
+  .screen .rk-board .rk-heading h1 {font-size:clamp(29px,min(3.75vw,5.6vh),78px)}
+  .rk-board .rk-podium {--rise:8.8vh}
+  .screen .game.standings.rk-board {gap:1.25vh}
+  .screen .scene:has(>.rk-board) {padding-block:4px 2.4vh}
+  .screen .rk-board .rk-bottom {gap:7px}
+}
+@media(min-width:901px) and (max-height:730px) {
+  .screen .rk-board .rk-bottom {flex-direction:row;gap:18px}
+  .rk-board .rk-podium {--rise:7vh;--face:10.4vh;--delta:5.7vh}
+  .rk-board .rk-bottom p {max-width:360px;line-height:1.25}
+}

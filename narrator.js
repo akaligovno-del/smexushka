@@ -77,7 +77,7 @@ export function makeNarrator(play, stop, reading=()=>{}) {
     if (next === "end") {
       const high = Math.max(...room.users.map(p=>p.score));
       const tie = room.users.filter(p=>p.score===high).length > 1;
-      later(5180, tie?[30]:[29], tie?18:17);
+      later(room.roleAwardAt || 5180, tie?[30]:[29], tie?18:17);
       return;
     }
     if (!duel) return;

@@ -766,3 +766,230 @@ main.personal .avatarChoice.selected{
   :is(main.start,main.personal) .btn{min-height:54px}
   main.personal .joinView.panel{padding:22px 17px}
 }
+
+/* Голосование с напряжением */
+.screen .game.voting.unfold .stageCue{
+  color:#fff5be;
+  font-size:clamp(20px,1.8vw,31px);
+  text-shadow:2px 3px 0 #111737;
+  animation:cuePulse 1.1s .95s ease-in-out infinite alternate;
+}
+.screen .game.voting:not(.unfold):not(.revealed) .deviceVotePrompt{
+  animation:devicePromptIn .5s both, cuePulse 1.4s .5s ease-in-out infinite alternate;
+}
+.screen .game.voting.revealed .voters>span{
+  animation:voteChipDrop .42s calc(.14s + var(--wait,0ms)) cubic-bezier(.15,.83,.3,1.2) both;
+}
+.screen .game.voting.revealed .author{
+  animation:authorReveal .46s .18s cubic-bezier(.15,.83,.3,1.2) both;
+}
+.screen .game.voting.revealed .winLine{
+  color:#ffe28b;
+  text-shadow:2px 3px 0 #111737;
+}
+@keyframes cuePulse{from{opacity:.68;transform:translateY(0) scale(.99)}to{opacity:1;transform:translateY(-3px) scale(1.02)}}
+@keyframes voteChipDrop{from{opacity:0;transform:translateY(-24px) rotate(-8deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes authorReveal{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+
+/* Голосование с напряжением */
+.screen .game.voting.unfold .stageCue{
+  color:#fff5be;
+  font-size:clamp(20px,1.8vw,31px);
+  text-shadow:2px 3px 0 #111737;
+  animation:cuePulse 1.1s .95s ease-in-out infinite alternate;
+}
+.screen .game.voting:not(.unfold):not(.revealed) .deviceVotePrompt{
+  animation:devicePromptIn .5s both, cuePulse 1.4s .5s ease-in-out infinite alternate;
+}
+.screen .game.voting.revealed .voters>span{
+  animation:voteChipDrop .42s calc(.14s + var(--wait,0ms)) cubic-bezier(.15,.83,.3,1.2) both;
+}
+.screen .game.voting.revealed .author{
+  animation:authorReveal .46s .18s cubic-bezier(.15,.83,.3,1.2) both;
+}
+.screen .game.voting.revealed .winLine{
+  color:#ffe28b;
+  text-shadow:2px 3px 0 #111737;
+}
+@keyframes cuePulse{from{opacity:.68;transform:translateY(0) scale(.99)}to{opacity:1;transform:translateY(-3px) scale(1.02)}}
+@keyframes voteChipDrop{from{opacity:0;transform:translateY(-24px) rotate(-8deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes authorReveal{from{opacity:0;transform:translateY(18px) scale(.9)}to{opacity:1;transform:none}}
+
+/* Телефон в лобби показывает только ожидание */
+.personal.lobby header .identity{display:none}
+.personal.lobby header{justify-content:flex-end}
+.personal.lobby .scene{padding:0 20px;align-items:center;justify-content:center}
+.personal.lobby .mobileLobbyWait{min-height:60svh;justify-content:center;gap:22px}
+.personal.lobby .waitingPill{width:min(330px,88vw);min-height:64px;font-size:clamp(21px,5vw,31px);cursor:default}
+
+/* Вопрос всегда остаётся по центру, включая переход наверх */
+.screen .game.voting.unfold .prompt{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:100%;
+  margin:0;
+  transform:translate(-50%,-50%) rotate(-1.5deg) scale(1.13);
+  animation:questionDropFixed .64s cubic-bezier(.15,.83,.3,1.18) both;
+}
+.screen .game.voting.question-lift .prompt{
+  top:12%;
+  transform:translate(-50%,-50%) rotate(-1.5deg) scale(.91);
+}
+.screen .game.voting.question-lift .versus,
+.screen .game.voting.question-lift .stageCue{
+  visibility:visible;
+  pointer-events:auto;
+}
+@keyframes questionDropFixed{
+  from{opacity:0;transform:translate(-50%,-50%) translateY(-42px) rotate(-3deg) scale(1.2)}
+  to{opacity:1;transform:translate(-50%,-50%) rotate(-1.5deg) scale(1.13)}
+}
+
+/* Голоса становятся бирюзовыми ярлыками над карточкой */
+.screen .game.voting.revealed .bubble{overflow:visible}
+.screen .game.voting.revealed .voters{
+  position:absolute;
+  top:-38px;
+  left:10%;
+  right:10%;
+  min-height:0;
+  justify-content:center;
+  align-items:flex-end;
+  gap:5px;
+  z-index:8;
+}
+.screen .game.voting.revealed .bubble:nth-child(even) .voters{left:10%;right:10%}
+.screen .game.voting.revealed .voters>span{
+  background:#27c6c1;
+  color:#123f47;
+  border:2px solid #12646a;
+  box-shadow:0 3px 0 #123f47,inset 2px 2px 4px #b8fff0;
+  border-radius:8px 11px 8px 10px;
+  font-size:clamp(11px,1vw,17px);
+  padding:3px 7px;
+  transform:rotate(-3deg);
+}
+.screen .game.voting.revealed .voters>span:nth-child(even){transform:rotate(3deg);background:#4dd7c9}
+.screen .game.voting.revealed .voters .face{display:none}
+.screen .game.voting.revealed .voters>span:only-child:not(:has(svg)){display:none}
+
+/* Победитель сохраняет форму карточки без чужой рамки */
+.screen .game.voting.revealed .bubble.winner{
+  outline:0;
+  box-shadow:inset 4px 5px 9px #fff9,inset -5px -7px 12px #477f4a44,0 8px 0 #171b5c,0 14px 19px #09164f66;
+  animation:winPopClean .55s both;
+}
+@keyframes winPopClean{0%{transform:rotate(var(--clay-tilt,var(--deg))) scale(1)}35%{transform:rotate(var(--clay-tilt,var(--deg))) scale(1.06)}65%{transform:rotate(var(--clay-tilt,var(--deg))) scale(.99)}100%{transform:rotate(var(--clay-tilt,var(--deg))) scale(1)}}
+@media(max-width:720px){
+  .screen .game.voting.revealed .voters{top:-31px;left:3%;right:3%}
+  .screen .game.voting.revealed .voters>span{font-size:10px;padding:2px 4px}
+}
+
+/* Финальный единый пластилиновый визуальный слой */
+:is(main.start,main.screen,main.personal:not(.lobby)){
+  color:#272044;
+  background:#173fbd;
+}
+:is(main.start,main.screen,main.personal:not(.lobby))::before{
+  background:
+    radial-gradient(ellipse at 50% 56%,#1593f0 0 6%,transparent 24%),
+    radial-gradient(ellipse at 16% 84%,#275acb 0 16%,transparent 38%),
+    radial-gradient(ellipse at 86% 16%,#112f95 0 18%,transparent 42%),
+    radial-gradient(ellipse at 47% 50%,#3679e8 0,#173fbd 59%,#0d236d 100%);
+  opacity:1;
+}
+:is(main.start,main.screen,main.personal:not(.lobby))::after{
+  background:
+    radial-gradient(ellipse at 50% 60%,transparent 25%,#071c704d 76%,#07164d88 100%),
+    repeating-radial-gradient(ellipse at 48% 58%,transparent 0 34px,#76a9ff18 36px 39px,#08227412 41px 48px);
+  background-size:auto,120% 90%;
+  opacity:.72;
+  mix-blend-mode:screen;
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) header{position:relative;z-index:10}
+:is(main.start,main.screen,main.personal:not(.lobby)) header .tools button,
+:is(main.start,main.screen,main.personal:not(.lobby)) header .help,
+:is(main.start,main.screen,main.personal:not(.lobby)) header .roundBtn{
+  background:linear-gradient(145deg,#fff8eb,#e5cda8);
+  color:#2b2041;
+  border:3px solid #704a35;
+  box-shadow:inset 2px 3px 5px #fff9,inset -3px -4px 7px #7047192c,0 5px 0 #70452f,0 10px 15px #70471935;
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) .panel,
+:is(main.start,main.screen,main.personal:not(.lobby)) dialog,
+:is(main.start,main.screen,main.personal:not(.lobby)) .compose,
+:is(main.start,main.screen,main.personal:not(.lobby)) .entry-ticket,
+:is(main.start,main.screen,main.personal:not(.lobby)) .rank,
+:is(main.start,main.screen,main.personal:not(.lobby)) .slot,
+:is(main.start,main.screen,main.personal:not(.lobby)) .avatarChoice{
+  border:3px solid #7d6d98;
+  background:
+    radial-gradient(ellipse at 17% 12%,#fffdf5e8 0 10%,transparent 42%),
+    radial-gradient(ellipse at 86% 90%,#a692ce35 0 11%,transparent 46%),
+    linear-gradient(145deg,#f6f1ff,#d6cfee 74%,#bdb3df);
+  color:#292344;
+  border-radius:26px 19px 31px 23px / 19px 29px 23px 32px;
+  box-shadow:inset 3px 4px 8px #fff9,inset -5px -7px 12px #60528a3d,0 7px 0 #171b5c,0 14px 19px #09164f55;
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) .btn{
+  border:3px solid #7d6d98;
+  border-radius:22px 17px 25px 19px / 17px 24px 19px 27px;
+  background:linear-gradient(145deg,#f8f3ff,#d9d1ef);
+  color:#292344;
+  box-shadow:inset 2px 3px 6px #fff9,inset -4px -6px 9px #60528a3a,0 6px 0 #171b5c,0 11px 16px #09164f44;
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) .btn.dark{
+  background:linear-gradient(145deg,#2e6ddd,#173f9f 72%);
+  color:#fff9e8;
+  border-color:#102c72;
+  box-shadow:inset 2px 3px 6px #86c8ff55,inset -4px -6px 9px #081c5a88,0 6px 0 #091749,0 11px 16px #09164f55;
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) .btn.lav{
+  background:linear-gradient(145deg,#f2eaff,#c7b9ef);
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) .btn:hover:not(:disabled),
+:is(main.start,main.screen,main.personal:not(.lobby)) header .tools button:hover,
+:is(main.start,main.screen,main.personal:not(.lobby)) .avatarChoice:hover{
+  transform:translateY(-4px) rotate(-1deg);
+  box-shadow:inset 2px 3px 6px #fff9,inset -4px -6px 9px #60528a3a,0 10px 0 #171b5c,0 16px 21px #09164f55;
+}
+.start .hero .wordmark{filter:drop-shadow(0 8px 0 #101b57) drop-shadow(0 14px 16px #09164f88)}
+.start .strap{
+  background:linear-gradient(145deg,#ffdf5b,#e9893c);
+  color:#2b2041;
+  border-color:#704a35;
+  box-shadow:inset 2px 2px 5px #fff8,0 5px 0 #70452f,0 10px 15px #70471935;
+}
+.start .stats{color:#fff7d9;text-shadow:2px 3px 0 #111737}
+:is(main.start,main.screen,main.personal:not(.lobby)) input,
+:is(main.start,main.screen,main.personal:not(.lobby)) textarea{
+  border:3px solid #7d6d98;
+  background:#fffaf0;
+  color:#292344;
+  box-shadow:inset 2px 3px 7px #60528a2b,0 4px 0 #171b5c55;
+  border-radius:16px 13px 18px 14px / 13px 18px 14px 19px;
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) .tag,
+:is(main.start,main.screen,main.personal:not(.lobby)) .clock{
+  border:3px solid #12646a;
+  background:linear-gradient(145deg,#53e0d1,#1b9fbb);
+  color:#103c53;
+  box-shadow:inset 2px 2px 5px #d1fff488,inset -4px -5px 7px #0e607455,0 5px 0 #0b425c;
+}
+:is(main.start,main.screen,main.personal:not(.lobby)) .clock{background:linear-gradient(145deg,#fff8eb,#e5cda8);border-color:#704a35;color:#2b2041}
+.screen.lobby .entry-ticket{background:linear-gradient(145deg,#fff8eb,#e5cda8)}
+.screen.lobby .roster .slot.filled{background:linear-gradient(112deg,var(--seat) 0 25%,#fff4d9 26%,#eddbb9 100%)}
+.screen .lobby .hint,.screen .lobby .rowtitle{color:#fff7d9;text-shadow:2px 3px 0 #111737}
+.screen .lobby .ticket-code strong,.screen .lobby .roomcode{color:#2b2041}
+@media(max-width:720px){
+  :is(main.start,main.screen,main.personal:not(.lobby)) .panel,
+  :is(main.start,main.screen,main.personal:not(.lobby)) .compose{box-shadow:inset 2px 3px 6px #fff9,inset -4px -6px 9px #60528a3d,0 6px 0 #171b5c,0 11px 15px #09164f55}
+}
+.start .choices .btn.dark{
+  background:linear-gradient(145deg,#2e6ddd,#173f9f 72%);
+  color:#fff9e8;
+  border-color:#102c72;
+  box-shadow:inset 2px 3px 6px #86c8ff55,inset -4px -6px 9px #081c5a88,0 6px 0 #091749,0 11px 16px #09164f55;
+}
+.start .choices .btn.dark:hover:not(:disabled){background:linear-gradient(145deg,#4d8bf0,#2350bd 72%)}
