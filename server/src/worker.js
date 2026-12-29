@@ -2,7 +2,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/health') return new Response('ok');
-    const match = url.pathname.match(/^\/room\/(\\d{6})$/);
+    const match = url.pathname.match(/^\/room\/(\d{6})$/);
     if (!match) return new Response('Smeshakushki relay', { status: 200 });
     const id = env.ROOMS.idFromName(match[1]);
     return env.ROOMS.get(id).fetch(request);

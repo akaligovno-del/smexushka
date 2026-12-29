@@ -12708,6 +12708,9 @@ function Vh({ g: l, ask: t }) {
     b = a.variants?.find((H) => H.gift > 0),
     [g, o] = (0, C.useState)(!1),
     [y, A] = (0, C.useState)(!1);
+  const giftTotal = b ? a.variants.reduce((sum, item) => sum + (item.count || 0), 0) : 0;
+  const giftPercent = b && giftTotal ? Math.round((b.count * 100) / giftTotal) : 80;
+  const giftText = b ? (Array.isArray(b.text) ? b.text.join(" ") : b.text) : "";
   if (
     ((0, C.useEffect)(() => {
       let H = [],
@@ -12978,21 +12981,65 @@ function Vh({ g: l, ask: t }) {
                       className: "giftLine",
                       role: "status",
                       children: [
-                        (0, f.jsx)(Dt, {
-                          id: b.giver,
-                          avatar: Ea(p, b.giver)?.avatar,
+                        (0, f.jsx)("div", {
+                          className: "giftLineTitle",
+                          children: "Рассмешил Шако",
                         }),
-                        (0, f.jsxs)("span", {
+                        (0, f.jsxs)("div", {
+                          className: "giftStage",
                           children: [
-                            Ea(p, b.giver).name,
-                            " \u0434\u0430\u0440\u0438\u0442",
+                            (0, f.jsxs)("div", {
+                              className: "giftGiver",
+                              children: [
+                                (0, f.jsx)(Dt, {
+                                  id: b.giver,
+                                  avatar: Ea(p, b.giver)?.avatar,
+                                }),
+                                (0, f.jsx)("strong", {
+                                  children: Ea(p, b.giver).name,
+                                }),
+                                (0, f.jsx)("span", {
+                                  children: "дарит бонус",
+                                }),
+                              ],
+                            }),
+                            (0, f.jsxs)("div", {
+                              className: "giftAnswerCard",
+                              children: [
+                                (0, f.jsx)("span", {
+                                  className: "giftAnswer",
+                                  children: giftText || "[без ответа]",
+                                }),
+                                (0, f.jsxs)("div", {
+                                  className: "giftAuthor",
+                                  children: [
+                                    (0, f.jsx)(Dt, {
+                                      id: b.id,
+                                      avatar: Ea(p, b.id)?.avatar,
+                                    }),
+                                    (0, f.jsx)("strong", {
+                                      style: {color:playerInk(b.id)},
+                                      children: Ea(p, b.id).name,
+                                    }),
+                                  ],
+                                }),
+                              ],
+                            }),
+                            (0, f.jsx)("strong", {
+                              className: "giftPercent",
+                              children: [giftPercent, "%"],
+                            }),
                           ],
                         }),
-                        (0, f.jsx)(wf, { strokeWidth: 2.6 }),
-                        (0, f.jsx)("strong", { children: "+20%" }),
-                        (0, f.jsx)("span", { children: Ea(p, b.id).name }),
-                        (0, f.jsxs)("b", {
-                          children: ["+", b.gift, " \u043E\u0447\u043A."],
+                        (0, f.jsxs)("div", {
+                          className: "giftReward",
+                          children: [
+                            (0, f.jsx)(wf, { strokeWidth: 2.6 }),
+                            (0, f.jsx)("strong", { children: "+20%" }),
+                            (0, f.jsxs)("span", {
+                              children: ["+", b.gift, " очк."],
+                            }),
+                          ],
                         }),
                       ],
                     })
