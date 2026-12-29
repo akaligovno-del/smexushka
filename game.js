@@ -34,7 +34,7 @@ import {
   u as n0,
   v as ac,
   x as gu,
-} from "./part-CBJIJTIM.js?v=clayduel4";
+} from "./part-CBJIJTIM.js?v=evenplayers1";
 import { a as $d } from "./part-K37RORLS.js";
 import { a as Ae, b as Ut, c as Jf, d as Oa } from "./part-6PXYKIWU.js";
 var N0 = Ae((k) => {
@@ -12042,7 +12042,7 @@ function Dt({ id: l, avatar: t }) {
   });
 }
 var f = Ut(Oa(), 1),
-  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=clayduel4")),
+  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=evenplayers1")),
   jd = (l) => {
     try {
       return ec(JSON.parse(zu(l, !0)));
@@ -12174,6 +12174,32 @@ function _h({ g: l }) {
     ],
   });
 }
+let joinErrorAudio;
+function unlockJoinErrorAudio() {
+  try {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    joinErrorAudio ||= new AudioCtor();
+    if (joinErrorAudio.state === "suspended") joinErrorAudio.resume().catch(()=>{});
+  } catch {}
+}
+function playJoinErrorAudio() {
+  try {
+    const ctx = joinErrorAudio;
+    if (!ctx || ctx.state !== "running" || document.hidden) return;
+    [440,290].forEach((frequency,index)=>{
+      const start=ctx.currentTime+index*.13;
+      const tone=ctx.createOscillator(), gain=ctx.createGain();
+      tone.type="triangle"; tone.frequency.value=frequency;
+      gain.gain.setValueAtTime(.001,start);
+      gain.gain.exponentialRampToValueAtTime(.16,start+.025);
+      gain.gain.exponentialRampToValueAtTime(.001,start+.12);
+      tone.connect(gain);gain.connect(ctx.destination);
+      tone.start(start);tone.stop(start+.13);
+      tone.onended=()=>{tone.disconnect();gain.disconnect();};
+    });
+  } catch {}
+}
 function qh({ g: l }) {
   let [t, a] = (0, C.useState)(invitationCode),
     [u, e] = (0, C.useState)(""),
@@ -12199,7 +12225,7 @@ function qh({ g: l }) {
         }),
         (0, f.jsxs)("form", {
           onSubmit: (s) => {
-            (s.preventDefault(),
+            (s.preventDefault(), unlockJoinErrorAudio(),
               !l.busy &&
                 n !== null &&
                 (o0("avatar", String(n), !0),
@@ -12368,7 +12394,7 @@ function Qh({ g: l, ask: t }) {
       }
     }),
     g = jd("history"),
-    o = Math.max(u, 2),
+    o = Math.max(u, 4),
     counts = nc(i, d),
     mixedCount = counts[0] + counts[1],
     y = mixedCount < 2*o ? 0 : counts[2] < o ? 2 : -1,
@@ -12426,7 +12452,7 @@ function Qh({ g: l, ask: t }) {
               (0, f.jsx)(yl, {
                 className: "dark",
                 icon: l0,
-                disabled: u < 2 || l.busy || y >= 0,
+                disabled: ![4, 6, 8].includes(u) || l.busy || y >= 0,
                 onClick: () =>
                   l.act("start", { disabled: i, history: g, changes: d, specialRound: false }),
                 children:
@@ -12459,16 +12485,7 @@ function Qh({ g: l, ask: t }) {
       e &&
         (0, f.jsx)("p", {
           className: "hint",
-          children:
-            y >= 0
-              ? y === 0 ? "Для раундов 1 и 2 включи всего " + (2*o) + " заданий или больше." : "Для финала включи хотя бы " + o + " заданий."
-              : A
-                ? "Для восьмерых нужно 16 заданий в общем списке и 8 в финале."
-                : u < 4
-                  ? "\u041C\u043E\u0436\u043D\u043E \u0438\u0433\u0440\u0430\u0442\u044C \u0432\u0434\u0432\u043E\u0451\u043C. \u0420\u0435\u043A\u043E\u043C\u0435\u043D\u0434\u0443\u0435\u043C \u043E\u0442 4 \u0438\u0433\u0440\u043E\u043A\u043E\u0432. \u0412\u0435\u0434\u0443\u0449\u0438\u0439 \u043C\u043E\u0436\u0435\u0442 \u0432\u043E\u0439\u0442\u0438 \u0441 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0430."
-                  : u === 8
-                    ? "\u0412\u0441\u0435 \u0432\u043E\u0441\u0435\u043C\u044C \u043D\u0430 \u043C\u0435\u0441\u0442\u0435!"
-                    : "\u041C\u043E\u0436\u043D\u043E \u043D\u0430\u0447\u0438\u043D\u0430\u0442\u044C \u0438\u043B\u0438 \u043F\u043E\u0434\u043E\u0436\u0434\u0430\u0442\u044C \u043E\u0441\u0442\u0430\u043B\u044C\u043D\u044B\u0445.",
+          children: u < 4 ? "Минимум игроков — 4. Нужно ещё " + (4-u) + "." : u % 2 !== 0 ? "Нужно чётное количество игроков: 4, 6 или 8." : y >= 0 ? (y === 0 ? "Для раундов 1 и 2 включи всего " + (2*o) + " заданий или больше." : "Для финала включи хотя бы " + o + " заданий.") : "Можно начинать! Допустимое количество игроков: 4, 6 или 8.",
         }),
     ],
   });
@@ -12696,8 +12713,8 @@ function Vh({ g: l, ask: t }) {
       let H = [],
         Wl = (Xl, ct) => H.push(setTimeout(ct, Xl));
       if (a.phase === "vote" && a.me === null)
-        for (let Xl = 0; Xl < 2; Xl++) Wl(240 + Xl * 900, () => El("card", Xl));
-      if (a.phase !== "show") for (let Xl = 0; Xl < 3; Xl++) Wl(480 + Xl * 1e3, () => El("beat", Xl));
+        for (let Xl = 0; Xl < 2; Xl++) Wl(380 + Xl * 650, () => El("landing", Xl, Xl));
+      if (a.phase === "reveal" && a.me === null) for (let Xl = 0; Xl < 3; Xl++) Wl(480 + Xl * 1e3, () => El("beat", Xl));
       return (
         a.phase === "reveal" &&
           (d.forEach(({ side: Xl }, ct) =>
@@ -12767,7 +12784,7 @@ function Vh({ g: l, ask: t }) {
   return (0, f.jsxs)("section", {
     className:
       "game voting " +
-      (v ? "revealed " : "") +
+      (v ? "revealed " : "") + (p.phase === "vote" ? "landing-stage " : "") +
       (v && u === d.length && !n ? "tension " : "") +
       (m ? "triple " : "") +
       (E ? "unfold " + (l.questionLift ? "question-lift" : "question-only") : ""),
@@ -13486,7 +13503,7 @@ function Lh({ g: l, q: t, ask: a }) {
                       children:
                         "\u041D\u0430 \u0442\u0435\u043B\u0435\u0444\u043E\u043D\u0435",
                     }),
-                    " \u043E\u0442\u043A\u0440\u043E\u0439 \u044D\u0442\u043E\u0442 \u0436\u0435 \u0441\u0430\u0439\u0442, \u0432\u0432\u0435\u0434\u0438 \u043A\u043E\u0434 \u0438 \u0438\u043C\u044F. \u0412\u0435\u0434\u0443\u0449\u0438\u0439 \u0442\u043E\u0436\u0435 \u043C\u043E\u0436\u0435\u0442 \u0443\u0447\u0430\u0441\u0442\u0432\u043E\u0432\u0430\u0442\u044C. \u041C\u043E\u0436\u043D\u043E \u0438\u0433\u0440\u0430\u0442\u044C \u0432\u0434\u0432\u043E\u0451\u043C, \u0432\u0435\u0441\u0435\u043B\u0435\u0435 \u043E\u0442 \u0447\u0435\u0442\u044B\u0440\u0451\u0445.",
+                    " \u043E\u0442\u043A\u0440\u043E\u0439 \u044D\u0442\u043E\u0442 \u0436\u0435 \u0441\u0430\u0439\u0442, \u0432\u0432\u0435\u0434\u0438 \u043A\u043E\u0434 \u0438 \u0438\u043C\u044F. \u0412\u0435\u0434\u0443\u0449\u0438\u0439 \u0442\u043E\u0436\u0435 \u043C\u043E\u0436\u0435\u0442 \u0443\u0447\u0430\u0441\u0442\u0432\u043E\u0432\u0430\u0442\u044C. Минимум игроков — 4. Допустимо 4, 6 или 8 игроков.",
                   ],
                 }),
                 (0, f.jsxs)("p", {
@@ -13519,7 +13536,7 @@ function Lh({ g: l, q: t, ask: a }) {
                       children:
                         "\u0411\u0435\u0437 \u0442\u0430\u0439\u043C\u0435\u0440\u0430.",
                     }),
-                    " \u041A\u043E\u0433\u0434\u0430 \u0432\u0441\u0435 \u0433\u043E\u0442\u043E\u0432\u044B, \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u044D\u0442\u0430\u043F \u043D\u0430\u0447\u043D\u0451\u0442\u0441\u044F \u0441\u0430\u043C. \u0412\u0435\u0434\u0443\u0449\u0438\u0439 \u043C\u043E\u0436\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0435\u0433\u043E \u0440\u0430\u043D\u044C\u0448\u0435. \u0412\u0434\u0432\u043E\u0451\u043C \u043A\u0430\u0436\u0434\u044B\u0439 \u043E\u0446\u0435\u043D\u0438\u0432\u0430\u0435\u0442 \u0448\u0443\u0442\u043A\u0443 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A\u0430 \u0438 \u043C\u043E\u0436\u0435\u0442 \u043F\u0440\u043E\u043F\u0443\u0441\u0442\u0438\u0442\u044C \u0433\u043E\u043B\u043E\u0441.",
+                    " \u041A\u043E\u0433\u0434\u0430 \u0432\u0441\u0435 \u0433\u043E\u0442\u043E\u0432\u044B, \u0441\u043B\u0435\u0434\u0443\u044E\u0449\u0438\u0439 \u044D\u0442\u0430\u043F \u043D\u0430\u0447\u043D\u0451\u0442\u0441\u044F \u0441\u0430\u043C. \u0412\u0435\u0434\u0443\u0449\u0438\u0439 \u043C\u043E\u0436\u0435\u0442 \u0437\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0435\u0433\u043E \u0440\u0430\u043D\u044C\u0448\u0435. ",
                   ],
                 }),
                 (0, f.jsxs)("p", {
@@ -13658,7 +13675,7 @@ function PlayerControls({game}) {
     ]},room.step);
   }
   return f.jsxs("main",{className:"personal controller "+(content?room.phase:"waiting")+" round"+room.round,children:[
-    content && f.jsx("div",{className:"scene",children:content}),
+    content ? f.jsx("div",{className:"scene",children:content}) : f.jsx("h1",{className:"controller-wait-title",children:"Смотри на экран ведущего"}),
     game.offline ? f.jsx("div",{className:"status offline",role:"status",children:"Восстанавливаем связь…"})
       : content && game.message && f.jsx("div",{className:"status",role:"alert",children:game.message})
   ]});
@@ -13691,6 +13708,9 @@ function Rf() {
     i = !!t && !c,
     s = !t && !l.join && !l.restoring;
   useStageAudio(l);
+  C.useEffect(()=>{
+    if (!t && l.join && l.message) playJoinErrorAudio();
+  },[t?.code,l.join,l.message]);
   C.useEffect(()=>{historyRecord(t);},[t?.phase,t?.code,t?.step]);
   ((0, C.useEffect)(() => {
     function g() {
@@ -13964,7 +13984,7 @@ function Rf() {
         }),
       l.message &&
         (0, f.jsx)("div", {
-          className: "status",
+          className: !t && l.join ? "status joinError" : "status",
           role: "alert",
           children: l.message,
         }),

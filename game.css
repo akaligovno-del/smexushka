@@ -767,3 +767,12 @@ body[data-theme="violet"]{--accent:#c6a9ff;--lilac:#e5d7ff}body[data-theme="mint
 
 .special-locked { opacity: .58; cursor: not-allowed !important; }
 .special-locked input { cursor: not-allowed !important; }
+
+/* Prominent join validation on all phone orientations */
+.status.joinError{position:fixed;top:50%;bottom:auto;left:50%;transform:translate(-50%,-50%);width:min(90vw,440px);max-width:90vw;padding:24px 20px;background:#fff3e4;color:#85251e;border:3px solid #85251e;border-radius:22px 18px 24px 19px;box-shadow:0 6px 0 #85251e,0 0 0 100vmax #211a1455;font-size:clamp(20px,5vw,25px);font-weight:700;line-height:1.35;z-index:10000;pointer-events:none;text-align:center}
+
+/* Staggered clay landings, synced with host audio */
+.screen .game.voting.landing-stage .bubble{animation:clayLanding .38s both}
+.screen .game.voting.landing-stage .bubble:nth-child(2){animation:clayLanding .38s .65s both}
+@keyframes clayLanding{0%{opacity:0;translate:0 -75px;scale:.94}75%{opacity:1;translate:0 0;scale:1.04 .94}100%{opacity:1;translate:0 0;scale:1}}
+@media(prefers-reduced-motion:reduce){.screen .game.voting.landing-stage .bubble{animation:none!important}}

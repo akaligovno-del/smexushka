@@ -128,7 +128,8 @@ dialog.pick-dialog{width:min(92vw,80dvh,780px);padding:0;max-height:93dvh;overfl
 .screen .standings .contestant .face{object-fit:contain;aspect-ratio:1}
 .screen .standings .racerName{max-width:100%;word-break:break-word}
 /* Телефон показывает только активное задание или варианты */
-main.controller.waiting{background:var(--ink)}
+main.controller.waiting{background:var(--yellow);color:var(--ink);min-height:100dvh;justify-content:center;align-items:center;padding:24px;text-align:center}
+.controller-wait-title{font:700 clamp(26px,7vw,42px)/1.2 var(--bold);margin:0;max-width:22ch}
 main.controller.waiting:before,main.controller.waiting:after{display:none}
 .controller .compose .count{font-variant-numeric:tabular-nums}
 .controller .compose textarea{height:88px}

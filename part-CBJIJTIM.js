@@ -684,6 +684,11 @@ function M(e, a = 0, t = 0) {
     case "tap":
       (c(580, 190, 0.09, 0.13), C(1600, 600, 0.06, 0.044));
       break;
+    case "landing":
+      (c(125, 43, 0.38, 0.25, 0, "sine", d),
+        c(190, 62, 0.19, 0.13, 0, "triangle", d),
+        C(900, 110, 0.24, 0.13));
+      break;
     case "card":
       (c(a ? 520 : 280, a ? 250 : 760, 0.22, 0.14),
         C(a ? 2100 : 1450, 620, 0.18, 0.065, 0.015));
@@ -1502,8 +1507,8 @@ function Da(e, a, t) {
         (e.users = e.users.filter((f) => f !== r)));
     } else if (u === "start" && e.phase === "lobby")
       (L(
-        e.users.length >= 2 && e.users.length <= 8,
-        "\u041D\u0443\u0436\u043D\u043E \u043E\u0442 2 \u0434\u043E 8 \u0438\u0433\u0440\u043E\u043A\u043E\u0432.",
+        [4, 6, 8].includes(e.users.length),
+        "Нужно 4, 6 или 8 игроков.",
       ),
         Ct(e, a),
         (e.highlights = []),
@@ -2009,7 +2014,7 @@ function Nu() {
     (M("error"),
       clearTimeout(na.current),
       r(x),
-      (na.current = setTimeout(() => r(""), 4600)));
+      (na.current = setTimeout(() => r(""), /занят/i.test(x) ? 7500 : 4600)));
   }
   function va() {
     if (mobileAudioOff) return;
