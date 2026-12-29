@@ -1,4 +1,4 @@
-import { invitationCode, collectHighlights } from "./show.js?v=show2";
+import { invitationCode, collectHighlights } from "./show.js?v=audiofix3";
 import { b as re, c as se } from "./part-6PXYKIWU.js";
 var ce = re(se(), 1);
 /**
@@ -609,15 +609,19 @@ var xa = () => (0, Z.useContext)(Ha);
   q,
   $e,
   $ = !0;
+export const mobileAudioOff = /Android|iPhone|iPad|iPod|Windows Phone|Mobile/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) || matchMedia("(pointer: coarse) and (hover: none) and (max-width: 1000px)").matches;
+if (mobileAudioOff) $ = false;
 function effectLevel() {
   let stored = null; try { stored = localStorage.getItem("smeshakushki-effects-volume"); } catch {}
   return stored == null ? 0.68 : Math.max(0,Math.min(1, Number(stored)/100 || 0));
 }
 function aa(e) {
+  e = e && !mobileAudioOff;
   (($ = e),
     m && q && q.gain.setTargetAtTime(e ? effectLevel() : 0, m.currentTime, 0.01));
 }
 function ta() {
+  if (mobileAudioOff) return;
   try {
     if (!m) {
       ((m = new (window.AudioContext || window.webkitAudioContext)()),
@@ -674,7 +678,7 @@ function C(e, a, t, d = 0.07, u = 0) {
     l.stop(o + t + 0.01));
 }
 function M(e, a = 0, t = 0) {
-  if (!$ || !m || m.state !== "running") return;
+  if (mobileAudioOff || document.hidden || !$ || !m || m.state !== "running") return;
   let d = t === 0 ? -0.44 : 0.44;
   switch (e) {
     case "tap":
@@ -819,7 +823,7 @@ export function stopSpeech() {
   clip.finish?.();
 }
 export async function playSpeech(folder, id, fallback) {
-  if (!$ || !m || !Number.isSafeInteger(id) || id<1) return;
+  if (mobileAudioOff || document.hidden || !$ || !m || !Number.isSafeInteger(id) || id<1) return;
   stopSpeech();
   const clip = { controller: new AbortController() };
   currentSpeech = clip;
@@ -1317,15 +1321,7 @@ function la(e, a) {
     O(e, e.round === 3 ? "end" : "board", a);
     return;
   }
-  if (e.round === 3) {
-    (O(e, "show", a), (e.phaseEndsAt = a + 5300));
-    return;
-  }
-  if (pe(e).length < 2) {
-    Le(e, a);
-    return;
-  }
-  O(e, "vote", a);
+  O(e, "show", a);
 }
 function Ba(e, a) {
   switch (e.phase) {
@@ -1512,7 +1508,7 @@ function Da(e, a, t) {
         Ct(e, a),
         (e.highlights = []),
         (e.timed = !1),
-        (e.extraMode = a.specialRound ? ["news", "nuance", "chain"][Math.floor(Math.random() * 3)] : null),
+        (e.extraMode = null),
         (e.eventId = Math.floor(Math.random() * 6)),
         Ma(e, t));
     else if (u === "next") Ba(e, t);
@@ -2016,6 +2012,7 @@ function Nu() {
       (na.current = setTimeout(() => r(""), 4600)));
   }
   function va() {
+    if (mobileAudioOff) return;
     (ta(),
       (g.current = !g.current),
       V(g.current),
@@ -2195,7 +2192,7 @@ function Nu() {
       ).matches;
       (P(x),
         i(x || !!invitationCode()),
-        (g.current = oe("sound", !0) !== "false"),
+        (g.current = !mobileAudioOff && oe("sound", !0) !== "false"),
         aa(g.current),
         V(g.current));
       try {

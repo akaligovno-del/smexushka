@@ -1,5 +1,5 @@
-import { invitationCode, stageComponents } from "./show.js?v=show2";
-import {makeNarrator} from "./narrator.js?v=show2";
+import { invitationCode, stageComponents } from "./show.js?v=clayduel4";
+import {makeNarrator} from "./narrator.js?v=clayduel4";
 import {
   A as Su,
   B as c0,
@@ -8,7 +8,7 @@ import {
   E as uc,
   F as s0,
   G as El,
-  playSpeech, stopSpeech, musicLevels,
+  playSpeech, stopSpeech, musicLevels, mobileAudioOff,
   J as ec,
   K as v0,
   M as nc,
@@ -34,7 +34,7 @@ import {
   u as n0,
   v as ac,
   x as gu,
-} from "./part-CBJIJTIM.js?v=show2";
+} from "./part-CBJIJTIM.js?v=clayduel4";
 import { a as $d } from "./part-K37RORLS.js";
 import { a as Ae, b as Ut, c as Jf, d as Oa } from "./part-6PXYKIWU.js";
 var N0 = Ae((k) => {
@@ -12023,10 +12023,17 @@ var Dh = [
   "#a5d861",
   "#fa776f",
 ];
+const playerInk = id => ["#85495f","#365f91","#426d50","#805b32","#73518e","#326c70","#9a493b","#555d35"][Number.isInteger(id)?id%8:0];
+function clayShape(text, side) {
+ const len = Array.isArray(text) ? text.join(" ").length : String(text || "").length;
+ const n = Math.min(60,len);
+ return {"--clay-radius": `${25+n%13}% ${18+n%17}% ${23+n%11}% ${17+n%19}% / ${19+n%11}% ${27+n%9}% ${18+n%13}% ${25+n%7}%`, "--clay-height": `${150+n*2.2}px`, "--clay-tilt": side ? "3deg" : "-3deg"};
+}
 function Dt({ id: l, avatar: t }) {
   let a = Number.isInteger(t) ? t : Number.isInteger(l) ? ((l % 8) + 8) % 8 : 0;
   return (0, W.jsx)("img", {
     className: "face",
+    style: {"--face-delay": `${-(Number.isInteger(l)?l:0)*0.71}s`},
     src: "./avatars/" + (a + 1) + ".png",
     alt: "",
     loading: "lazy",
@@ -12035,7 +12042,7 @@ function Dt({ id: l, avatar: t }) {
   });
 }
 var f = Ut(Oa(), 1),
-  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=show2")),
+  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=clayduel4")),
   jd = (l) => {
     try {
       return ec(JSON.parse(zu(l, !0)));
@@ -12301,7 +12308,7 @@ function Ch({ s: l, ask: t }) {
             "div",
             {
               className: "slot filled " + (c.ready ? "ready" : ""),
-              style: { "--seat": Dh[c.avatar] },
+              style: { "--seat": Dh[c.avatar], "--player-ink": playerInk(c.id) },
               children: [
                 (0, f.jsx)(Dt, { id: n, avatar: c.avatar }),
                 (0, f.jsxs)("b", {
@@ -12352,7 +12359,6 @@ function Qh({ g: l, ask: t }) {
     u = a.users.length,
     e = a.me === null,
     [n, c] = (0, C.useState)(!1),
-    [specialRound, setSpecialRound] = C.useState(false),
     [i, s] = (0, C.useState)(() => jd("disabled")),
     [d, b] = (0, C.useState)(() => {
       try {
@@ -12403,9 +12409,9 @@ function Qh({ g: l, ask: t }) {
           (0, f.jsx)("span", { children: eventTexts[a.eventId] || eventTexts[0] }),
         ],
       }),
-      e && f.jsxs("label", {className:"hint special-toggle",children:[
-        f.jsx("input",{type:"checkbox",checked:specialRound,onChange:ev=>setSpecialRound(ev.target.checked)}),
-        " Спецрежим во втором раунде"
+      e && f.jsxs("label", {className:"hint special-toggle special-locked",title:"Временно недоступно",children:[
+        f.jsx("input",{type:"checkbox",checked:false,disabled:true}),
+        " Спецрежим во втором раунде · Скоро"
       ]}),
       e
         ? (0, f.jsxs)("div", {
@@ -12422,7 +12428,7 @@ function Qh({ g: l, ask: t }) {
                 icon: l0,
                 disabled: u < 2 || l.busy || y >= 0,
                 onClick: () =>
-                  l.act("start", { disabled: i, history: g, changes: d, specialRound }),
+                  l.act("start", { disabled: i, history: g, changes: d, specialRound: false }),
                 children:
                   "\u041D\u0430\u0447\u0430\u0442\u044C \u0438\u0433\u0440\u0443",
               }),
@@ -12689,9 +12695,9 @@ function Vh({ g: l, ask: t }) {
     ((0, C.useEffect)(() => {
       let H = [],
         Wl = (Xl, ct) => H.push(setTimeout(ct, Xl));
-      if (a.phase === "show" && a.me === null)
+      if (a.phase === "vote" && a.me === null)
         for (let Xl = 0; Xl < 2; Xl++) Wl(240 + Xl * 900, () => El("card", Xl));
-      for (let Xl = 0; Xl < 3; Xl++) Wl(480 + Xl * 1e3, () => El("beat", Xl));
+      if (a.phase !== "show") for (let Xl = 0; Xl < 3; Xl++) Wl(480 + Xl * 1e3, () => El("beat", Xl));
       return (
         a.phase === "reveal" &&
           (d.forEach(({ side: Xl }, ct) =>
@@ -12764,7 +12770,7 @@ function Vh({ g: l, ask: t }) {
       (v ? "revealed " : "") +
       (v && u === d.length && !n ? "tension " : "") +
       (m ? "triple " : "") +
-      (E ? "unfold" : ""),
+      (E ? "unfold " + (l.questionLift ? "question-lift" : "question-only") : ""),
     children: [
       (0, f.jsx)(Vf, { s: p }),
       (0, f.jsx)("h2", { className: "prompt", children: p.prompt }),
@@ -12798,7 +12804,7 @@ function Vh({ g: l, ask: t }) {
           return (0, f.jsxs)(
             Te ? "button" : "div",
             {
-              style: Lf(Wl, 1000),
+              style: {...Lf(Wl, 1000), ...clayShape(H.text,Wl)},
               className:
                 "bubble " +
                 (Kf ? "winner " : "") +
@@ -12848,6 +12854,7 @@ function Vh({ g: l, ask: t }) {
                               avatar: Ea(p, H.id)?.avatar,
                             }),
                             (0, f.jsx)("strong", {
+                              style: {color:playerInk(H.id)},
                               children: Ea(p, H.id).name,
                             }),
                             (0, f.jsxs)("span", {
@@ -13051,6 +13058,7 @@ function Kd({ s: l }) {
                 }),
                 (0, f.jsx)("div", {
                   className: "islandName",
+                  style: {color:playerInk(a.id)},
                   children: a.name,
                 }),
               ],
@@ -13196,6 +13204,7 @@ function xh({ g: l }) {
                       }),
                       (0, f.jsxs)("div", {
                         className: "racerName",
+                        style: {color:playerInk(T.id)},
                         children: [
                           T.name,
                           T.id === t.me ? " (\u0442\u044B)" : "",
@@ -13315,9 +13324,10 @@ function useStageAudio(game) {
   const round = game.room?.round || 1;
   const track = phase === "write" ? ([3,8,9][round-1] || 3)
     : phase === "vote" && round >= 2 ? 10 : musicScenes[phase] || 1;
-  const enabled = (!game.room || game.room.me === null) && game.sound && !game.room?.paused && !game.restoring;
+  const enabled = !mobileAudioOff && (!game.room || game.room.me === null) && game.sound && !game.room?.paused && !game.restoring;
   C.useEffect(()=>{
     const audio = document.getElementById("bgMusic");
+    if (mobileAudioOff) { audio.pause(); audio.muted = true; return; }
     if (audio.dataset.track !== String(track)) {
       audio.dataset.track = String(track);
       audio.loop = track !== 7 && track !== 11;
@@ -13653,6 +13663,25 @@ function PlayerControls({game}) {
       : content && game.message && f.jsx("div",{className:"status",role:"alert",children:game.message})
   ]});
 }
+function ClayRoundIntro({room}) {
+  const key = room && room.me === null && !room.paused && (room.phase === "write" || room.phase === "end") ? `${room.code}/${room.round}/${room.phase}` : "";
+  const seen = C.useRef(new Set());
+  const [active,setActive] = C.useState("");
+  C.useEffect(()=>{
+    if (!key) {setActive(""); if (!room || room.phase === "lobby") seen.current.clear(); return;}
+    if (seen.current.has(key)) return;
+    seen.current.add(key); setActive(key);
+    const timer=setTimeout(()=>setActive(""),4200);
+    return ()=>{clearTimeout(timer);setActive("");};
+  },[key]);
+  if (!key || active !== key) return null;
+  const final=room.phase === "end";
+  const title=final?"ФИНАЛ":String(room.round);
+  return f.jsxs("div",{className:`clay-round-intro clay-r${final?4:room.round}`,role:"status",children:[
+    f.jsxs("div",{className:"clay-round-art",children:[f.jsx("i",{}),f.jsx("i",{}),f.jsx("i",{}),f.jsx("i",{}),f.jsx("div",{className:"clay-round-number",children:title})]}),
+    f.jsx("h2",{children:final?"Узнаём победителя!": ["Первый раунд. Время шутить!","Все очки удвоены. Назад пути нет!","Третий раунд. Очки утраиваются!"][room.round-1]})
+  ]});
+}
 function Rf() {
   let l = h0(),
     t = l.room,
@@ -13678,10 +13707,25 @@ function Rf() {
   const [reading, setReading] = C.useState(false);
   const narrator = C.useMemo(()=>makeNarrator(playSpeech,stopSpeech,setReading),[]);
   l.reading = reading;
+  const [liftKey,setLiftKey] = C.useState("");
+  const showKey = t?.phase === "show" ? `${t.code}/${t.step}` : "";
+  l.questionLift = !!showKey && liftKey === showKey;
+  C.useEffect(()=>{
+    if (!c || !showKey || t.paused || reading || l.busy) return;
+    let advance;
+    const timer = setTimeout(()=>{
+      if(document.hidden) return;
+      setLiftKey(showKey);
+      advance = setTimeout(()=>{if(!document.hidden) l.act("next");},850);
+    }, l.sound && !mobileAudioOff ? 550 : 2300);
+    const visibility = ()=>{if(document.hidden){clearTimeout(timer);clearTimeout(advance);} else if(!reading){setLiftKey(showKey);advance=setTimeout(()=>l.act("next"),850);}};
+    document.addEventListener("visibilitychange",visibility);
+    return ()=>{clearTimeout(timer);clearTimeout(advance);document.removeEventListener("visibilitychange",visibility);};
+  },[showKey,c,t?.paused,reading,l.sound,l.busy]);
   C.useEffect(()=>()=>narrator.reset(),[narrator]);
   C.useEffect(()=>{
     function refresh() {
-      narrator.update(c && l.sound && !document.hidden ? t : null);
+      narrator.update(c && l.sound && !mobileAudioOff ? t : null, document.hidden);
     }
     refresh();
     document.addEventListener("visibilitychange",refresh);
@@ -13749,6 +13793,7 @@ function Rf() {
       " round" +
       (t?.round || 0),
     children: [
+      f.jsx(ClayRoundIntro,{room:t}),
       (0, f.jsxs)("header", {
         children: [
           t
@@ -13811,7 +13856,7 @@ function Rf() {
                     "\u041A\u0430\u043A \u0438\u0433\u0440\u0430\u0442\u044C",
                   onClick: () => u({ type: "help" }),
                 }),
-              (0, f.jsx)(Na, {
+              !mobileAudioOff && (0, f.jsx)(Na, {
                 icon: l.sound ? i0 : f0,
                 label: "Настройки звука",
                 "aria-haspopup": "dialog",

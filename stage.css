@@ -195,3 +195,22 @@ main.controller.waiting:before,main.controller.waiting:after{display:none}
 @media(prefers-reduced-motion:reduce){
  .ballots .cast,.ink-steps .inked,.screen .voting .versus:after,.screen .island.back .check{animation:none}
 }
+/* Hand-shaped clay lobby and round title cards */
+.screen .entry-ticket,.screen .roster .slot,.screen .lobby .btn{border:1px solid #6b432c55;border-radius:22px 18px 25px 19px / 18px 25px 19px 24px;box-shadow:inset 2px 3px 5px #fff9,inset -3px -5px 8px #73502d26,0 6px 0 #9c632f70,0 11px 17px #70471935;}
+.screen .entry-ticket{background:radial-gradient(ellipse at 24% 12%,#fffdf3,#f1dfba);}
+.screen .roster .slot.filled{background:linear-gradient(112deg,var(--seat) 0 25%,#fff4d9 26%,#eddbb9 100%);}
+.screen .roster .slot:nth-child(even){border-radius:17px 26px 19px 25px / 24px 18px 26px 18px;}
+.screen .roster .slot.empty{background:#e8bc4950;border:2px dashed #9b713a85;box-shadow:inset 2px 4px 9px #996b3130,inset -2px -2px 4px #fff5;}
+.screen .lobby .btn.dark{background:linear-gradient(155deg,#4c3933,#241c1b);color:#fff3d8;box-shadow:inset 2px 3px 5px #fff2,inset -3px -4px 6px #0005,0 6px 0 #70502d,0 10px 15px #70471945;}
+.screen .ticket-qr{border-radius:12px 15px 11px 14px;}
+.clay-round-intro{position:fixed;inset:0;z-index:1000;background:#100e12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;color:#fff4df;text-align:center;padding:5vw;animation:clayCurtain 4.2s both;--clay:#20bc91;--clayDark:#075b49;--clayLight:#82f5c5;}
+.clay-r1{--clay:#f4bd3e;--clayDark:#a25b13;--clayLight:#ffe6a1}.clay-r3{--clay:#aa81e8;--clayDark:#543388;--clayLight:#e0c3ff}.clay-r4{--clay:#f08d65;--clayDark:#913e36;--clayLight:#ffd0a1}
+.clay-round-art{position:relative;width:min(78vw,720px);height:min(53vh,460px);display:grid;place-items:center;animation:clayPop .85s cubic-bezier(.18,.8,.25,1.25) both;}
+.clay-round-number{font:900 min(48vh,48vw)/.95 var(--big);color:var(--clay);transform:rotate(-7deg);text-shadow:1px 2px var(--clayLight),-2px -2px var(--clayLight),3px 5px var(--clayDark),5px 8px var(--clayDark),7px 12px var(--clayDark),9px 16px 2px var(--clayDark),13px 22px 14px #000;filter:drop-shadow(0 -5px 12px #fff2);}
+.clay-r4 .clay-round-number{font-size:min(19vw,24vh);letter-spacing:-.05em;}
+.clay-round-art i{position:absolute;width:12%;height:8%;background:radial-gradient(ellipse at 25% 15%,var(--clayLight),var(--clay) 45%,var(--clayDark));border-radius:80% 30% 80% 30%;box-shadow:0 6px 0 var(--clayDark);transform:rotate(35deg);left:9%;top:20%;}
+.clay-round-art i:nth-child(2){left:79%;top:15%;transform:rotate(-55deg)}.clay-round-art i:nth-child(3){left:4%;top:72%;transform:rotate(55deg);width:18%}.clay-round-art i:nth-child(4){left:82%;top:70%;transform:rotate(-65deg);width:15%}
+.clay-round-intro h2{font:900 clamp(22px,4vw,48px)/1.2 var(--bold);max-width:900px;animation:clayPop .65s .4s both;}
+@keyframes clayCurtain{0%{opacity:0}8%,86%{opacity:1}100%{opacity:0}}
+@keyframes clayPop{0%{opacity:0;transform:scale(.6) rotate(5deg)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.clay-round-art,.clay-round-intro h2{animation:none}.clay-round-intro{animation:none}}

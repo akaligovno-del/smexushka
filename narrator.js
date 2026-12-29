@@ -41,8 +41,14 @@ export function makeNarrator(play, stop, reading=()=>{}) {
         enqueue("aside", "comments", pick(ids), fallback, expected);
     }, ms));
   }
-  function update(room) {
-    if (!room || room.me !== null || room.paused || room.phase === "lobby") {
+  function update(room, hidden = false) {
+    if (hidden || room?.paused) {
+      generation++;
+      timers.forEach(clearTimeout); timers = [];
+      stop(); queue = Promise.resolve(); active = ""; reading(false);
+      return;
+    }
+    if (!room || room.me !== null || room.phase === "lobby") {
       reset();
       if (!room || room.phase === "lobby") {seen.clear();last=0;}
       return;

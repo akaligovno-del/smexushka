@@ -740,3 +740,30 @@ body[data-theme="violet"]{--accent:#c6a9ff;--lilac:#e5d7ff}body[data-theme="mint
 .archiveBox [role=status]{margin-top:15px}
 @media(max-width:365px){.levelRow,.archiveActions{font-size:14px}.mixBox .btn{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.sprite,.sprite>img,.wings .sprite>img{animation:none!important}}
+
+/* Larger header wordmark; keep room code and controls readable. */
+.screen header .miniLogo{width:clamp(210px,24vw,340px)}
+@media(max-width:720px){.screen header .miniLogo{display:block;width:clamp(90px,23vw,160px)}.screen header .identity{gap:6px;flex-wrap:wrap;justify-content:flex-start}.screen header .tools{flex-shrink:0;gap:5px}}
+
+/* Clay duel stage */
+.screen .game.voting.unfold{min-height: min(65vh,620px);position:relative;justify-content:flex-start}
+.screen .game.voting.unfold .versus,.screen .game.voting.unfold .rowtitle{visibility:hidden;pointer-events:none}
+.screen .game.voting.unfold .prompt{animation:none;position:absolute;top:50%;left:50%;width:100%;margin:0;transform:translate(-50%,-50%) scale(1.13);transition:top .72s cubic-bezier(.2,.7,.25,1),transform .72s cubic-bezier(.2,.7,.25,1);z-index:2}
+.screen .game.voting.question-lift .prompt{top:12%;transform:translate(-50%,-50%) scale(.91)}
+.screen .game.voting.unfold .topline{visibility:hidden}
+.screen .game.voting:not(.unfold) .prompt{animation:none}
+.screen .game.voting .versus{align-items:center;perspective:1200px;gap:clamp(28px,4vw,70px)}
+.screen .game.voting .bubble{min-height:var(--clay-height,190px);border:0;border-radius:var(--clay-radius,25%);padding:clamp(35px,4vw,60px) clamp(20px,3vw,48px);background:radial-gradient(ellipse at 24% 18%,#fff9f1 0%,transparent 55%),radial-gradient(ellipse at 85% 85%,#a6a0c9 0%,transparent 57%),#e2ddf0;box-shadow:inset 5px 7px 12px #fff9,inset -8px -10px 18px #655a8940,0 13px 0 #777092,0 19px 24px #19142e40;transform:rotate(var(--clay-tilt)) rotateY(9deg);animation:clayEnter .55s both;isolation:isolate;color:#29243c}
+.screen .game.voting .bubble:nth-child(2){transform:rotate(var(--clay-tilt)) rotateY(-9deg);animation:clayEnter .55s .18s both}
+.screen .game.voting .bubble.winner{background:radial-gradient(ellipse at 20% 15%,#f2ffe9,transparent 65%),#b6dfba}
+.screen .game.voting:not(.revealed):not(.unfold) .bubble:before{border:0;background:#c9c3dd;box-shadow:inset -4px -4px 7px #655a8940;bottom:-17px;border-radius:0 0 70% 20%;z-index:-1}
+.screen .game.voting .bubble .answer{overflow-wrap:anywhere;letter-spacing:-.025em}
+@keyframes clayEnter{from{opacity:0;translate:0 22px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
+.roster .slot.filled b{color:var(--player-ink,#494454)}
+.roster .slot.filled .face,.hub .island .face{animation:faceDirection 8s steps(1,end) infinite,faceBob 4s ease-in-out infinite;animation-delay:var(--face-delay,0s),var(--face-delay,0s)}
+@keyframes faceDirection{0%,100%{scale:1 1}50%{scale:-1 1}}
+@keyframes faceBob{0%,100%{translate:0 0}50%{translate:0 -4px}}
+@media(prefers-reduced-motion:reduce){.screen .game.voting.unfold .prompt{transition:none}.roster .slot.filled .face,.hub .island .face{animation:none}}
+
+.special-locked { opacity: .58; cursor: not-allowed !important; }
+.special-locked input { cursor: not-allowed !important; }

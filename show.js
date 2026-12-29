@@ -1,4 +1,4 @@
-import QRCode from "./qr.js?v=show2";
+import QRCode from "./qr.js?v=clayduel4";
 
 export function invitationCode() {
   return typeof location !== "undefined" ? /^#room=(\d{6})$/.exec(location.hash)?.[1] || "" : "";
