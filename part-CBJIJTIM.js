@@ -1,5 +1,5 @@
-import { deal, beginRound, markReady, scoreDuel, finishRound, attachRoles } from "./roles.js?v=roles1";
-import { pocket, validPocket, sealCard, openCard } from "./role-pocket.js?v=roles1";
+import { deal, beginRound, markReady, scoreDuel, finishRound, attachRoles } from "./roles.js?v=party60";
+import { pocket, validPocket, sealCard, openCard } from "./role-pocket.js?v=party60";
 import { invitationCode, collectHighlights } from "./show.js?v=audiofix3";
 import { b as re, c as se } from "./part-6PXYKIWU.js";
 var ce = re(se(), 1);
@@ -824,7 +824,7 @@ function M(e, a = 0, t = 0) {
       break;
   }
 }
-const narrationLevels = {"voice": [1, 0.966, 0.989, 1.023, 0.902, 1.023, 0.881, 0.923, 0.977, 0.912, 0.944, 0.966, 0.966, 1.109, 1.0, 1.012, 0.881, 0.955, 1.023, 1.012, 0.966, 0.871, 0.891, 0.933, 1.023, 1.059, 0.944, 1.023, 1.035, 0.977, 0.881, 1.047, 1.122, 0.989, 0.891, 0.912, 0.902, 0.966, 1.084, 0.891, 0.776, 0.923, 0.989, 0.989, 1.072, 0.966, 1.023, 0.861, 0.912, 0.944, 1.035, 0.902, 0.955, 0.933, 1.012, 0.912, 1.012, 1.189, 0.902, 1.035, 1.059, 0.923, 1.047, 1.012, 0.881, 1.047, 0.977, 1.0, 1.0, 1.0, 0.944, 0.933, 1.059, 0.977, 1.035, 1.023, 0.977, 0.923, 1.0, 0.966, 0.977, 0.891, 1.059, 0.955, 1.035, 0.923, 0.871, 0.966, 0.944, 1.035, 1.023, 0.912, 1.084, 1.189, 1.012, 0.902, 0.923, 1.0, 0.891, 0.804, 0.944, 1.023, 1.059, 0.955, 1.012, 0.989, 1.035, 1.148, 0.944, 0.944, 0.933, 0.912, 0.944, 1.274, 1.0, 0.977, 0.977, 1.035, 1.047, 1.122, 1.0, 0.871, 1.0, 1.035, 0.832, 0.902, 1.148, 0.944, 1.023, 1.072, 0.955, 0.912, 0.891, 1.084, 0.989, 0.912, 0.966, 0.955, 0.989, 0.891, 1.035, 1.084, 1.288, 1.035, 1.023, 0.861, 1.035, 0.944, 0.923, 1.0, 1.023, 0.933, 0.944, 0.966, 1.047, 0.966, 0.912, 0.912, 1.035, 0.902, 0.891, 0.923, 0.871, 1.047, 0.923, 0.861, 1.202, 1.035, 1.122, 0.977, 1.012, 1.023, 0.944, 0.891, 1.023, 0.923, 0.944, 0.923, 0.966, 1.109, 0.933, 0.955, 1.084, 1.047, 1.0, 1.0, 0.989, 0.902, 0.902, 1.0, 1.122, 0.912, 0.832, 0.881, 0.966], "comments": [1, 1.0, 1.084, 1.189, 1.161, 1.096, 1.096, 1.035, 1.0, 0.923, 1.109, 0.902, 1.059, 1.072, 1.175, 1.059, 1.084, 1.035, 0.966, 0.955, 1.059, 1.084, 1.047, 1.059, 0.989, 0.966, 0.944, 0.977, 0.933, 0.989, 0.966], "music": [1, 0.785, 0.881, 0.631, 0.776, 0.767, 0.989, 0.646, 0.519, 1.0, 0.638, 0.668]};
+const narrationLevels = {"voice": [1, 0.966, 0.989, 1.023, 0.902, 1.023, 0.881, 0.923, 0.977, 0.912, 0.944, 0.966, 0.966, 1.109, 1.0, 1.012, 0.881, 0.955, 1.023, 1.012, 0.966, 0.871, 0.891, 0.933, 1.023, 1.059, 0.944, 1.023, 1.035, 0.977, 0.881, 1.047, 1.122, 0.989, 0.891, 0.912, 0.902, 0.966, 1.084, 0.891, 0.776, 0.923, 0.989, 0.989, 1.072, 0.966, 1.023, 0.861, 0.912, 0.944, 1.035, 0.902, 0.955, 0.933, 1.012, 0.912, 1.012, 1.189, 0.902, 1.035, 1.059, 0.923, 1.047, 1.012, 0.881, 1.047, 0.977, 1.0, 1.0, 1.0, 0.944, 0.933, 1.059, 0.977, 1.035, 1.023, 0.977, 0.923, 1.0, 0.966, 0.977, 0.891, 1.059, 0.955, 1.035, 0.923, 0.871, 0.966, 0.944, 1.035, 1.023, 0.912, 1.084, 1.189, 1.012, 0.902, 0.923, 1.0, 0.891, 0.804, 0.944, 1.023, 1.059, 0.955, 1.012, 0.989, 1.035, 1.148, 0.944, 0.944, 0.933, 0.912, 0.944, 1.274, 1.0, 0.977, 0.977, 1.035, 1.047, 1.122, 1.0, 0.871, 1.0, 1.035, 0.832, 0.902, 1.148, 0.944, 1.023, 1.072, 0.955, 0.912, 0.891, 1.084, 0.989, 0.912, 0.966, 0.955, 0.989, 0.891, 1.035, 1.084, 1.288, 1.035, 1.023, 0.861, 1.035, 0.944, 0.923, 1.0, 1.023, 0.933, 0.944, 0.966, 1.047, 0.966, 0.912, 0.912, 1.035, 0.902, 0.891, 0.923, 0.871, 1.047, 0.923, 0.861, 1.202, 1.035, 1.122, 0.977, 1.012, 1.023, 0.944, 0.891, 1.023, 0.923, 0.944, 0.923, 0.966, 1.109, 0.933, 0.955, 1.084, 1.047, 1.0, 1.0, 0.989, 0.902, 0.902, 1.0, 1.122, 0.912, 0.832, 0.881, 0.966], "comments": [1, 1.0, 1.084, 1.189, 1.161, 1.096, 1.096, 1.035, 1.0, 0.923, 1.109, 0.902, 1.059, 1.072, 1.175, 1.059, 1.084, 1.035, 0.966, 0.955, 1.059, 1.084, 1.047, 1.059, 0.989, 0.966, 0.944, 0.977, 0.933, 0.989, 0.966, 0.912, 0.912, 0.912, 0.912, 0.912, 0.923, 0.912, 0.912, 0.912, 0.912, 0.912, 0.923, 0.912, 0.912, 0.912, 0.933, 0.923, 0.923, 0.912, 0.923, 0.912, 0.912, 0.912, 0.912, 0.912, 0.912, 0.912, 0.923, 0.923, 0.912], "music": [1, 0.785, 0.881, 0.631, 0.776, 0.767, 0.989, 0.646, 0.519, 1.0, 0.638, 0.668]};
 export const musicLevels = narrationLevels.music;
 let currentSpeech = null;
 export function stopSpeech() {
@@ -836,7 +836,7 @@ export function stopSpeech() {
   clip.finish?.();
 }
 export async function playSpeech(folder, id, fallback) {
-  if (mobileAudioOff || document.hidden || !$ || !m || !Number.isSafeInteger(id) || id<1) return;
+  if (mobileAudioOff || document.hidden || !$ || !m || !effectLevel() || m.state==="suspended" || !Number.isSafeInteger(id) || id<1) return;
   stopSpeech();
   const clip = { controller: new AbortController() };
   currentSpeech = clip;
@@ -863,7 +863,11 @@ export async function playSpeech(folder, id, fallback) {
       source.connect(volume);
       volume.connect(q);
       await new Promise(resolve=>{
-        clip.finish = source.onended = resolve;
+        const guard=setTimeout(()=>{
+          try{source.stop();}catch{}
+          clip.finish();
+        },Math.ceil(buffer.duration*1000)+2500);
+        clip.finish = source.onended = ()=>{clearTimeout(guard);resolve();};
         document.dispatchEvent(new CustomEvent("narrating",{detail:true}));
         source.start();
       });
@@ -1273,6 +1277,7 @@ function O(e, a, t) {
 }
 function Ma(e, a) {
   if (((e.pos = 0), e.round++, (e.votes = {}), e.round === 1)) {
+    e.matchId=At();
     for (let o of e.users) o.score = 0;
     e.order = U(e.users.map((o) => o.id));
   }
@@ -1291,7 +1296,7 @@ function Ma(e, a) {
     t.map((o, l) => ({
       ids: e.extraMode === "chain" ? [o, t[(l + u) % t.length]] : U([o, t[(l + u) % t.length]]),
       prompt: roomPrompt(d[l].text, e.users),
-      voice: d[l].id,
+      voice: ra[d[l].source]?.[d[l].index]===d[l].text ? d[l].id : 0,
       modifier: ["normal", "double", "short", "last"][Math.floor(Math.random() * 4)],
       answers: {},
     })),
@@ -1300,10 +1305,12 @@ function Ma(e, a) {
 }
 function Le(e, a) {
   let t = G(e),
-    d = t.ids.map((l, r) =>
-      e.users.filter((f) => e.votes[f.id] === r).map((f) => f.id),
-    ),
-    u = Math.max(...d.map((l) => l.length)),
+    d = t.ids.map((id,side)=>{
+      const list=e.users.filter(p=>e.votes[p.id]===side).map(p=>p.id);
+      if(e.roles?.hand[id]==="briber" && t.answers[id]) list.push("shako");
+      return list;
+    }),
+    u = Math.max(...d.map(list=>list.length)),
     o = d[0].length === d[1].length;
   ((t.result = t.ids.map((l, r) => {
     let f = d[r],
@@ -1446,7 +1453,15 @@ function Da(e, a, t) {
       e.users = e.users.filter((r) => r !== l);
       return;
     }
+    if(u==="infect" && l){
+      L(e.phase==="write" && e.round===1 && e.roles?.hand[l.id]==="infected" &&
+        e.roles.target==null && a.target!==l.id && e.users.some(p=>p.id===a.target),"Нельзя выбрать эту цель.",409);
+      e.roles.target=a.target;
+      e.roles.infecter=l.id;
+      return;
+    }
     if (u === "answer" && l && e.phase === "write") {
+      L(e.roles?.hand[l.id]!=="infected" || e.round!==1 || e.roles.target!=null,"Сначала выбери игрока.",409);
       let r = e.questions[a.index];
       if (
         (L(
@@ -1477,6 +1492,7 @@ function Da(e, a, t) {
         ),
           (r.answers[l.id] = f));
       }
+      if(e.roles && !e.roles.firstAnswer)e.roles.firstAnswer={id:l.id,index:a.index};
       if (Aa(e,l.id)) markReady(e,l.id);
       ht(e) && la(e, t);
       return;
@@ -1558,6 +1574,7 @@ function Ra(e, a, t) {
     code: e.code,
     step: e.step,
     phase: e.phase,
+    matchId:e.matchId,
     round: e.round,
     now: t,
     phaseEndsAt: e.phaseEndsAt,
@@ -1661,7 +1678,7 @@ function ba(e, a) {
     (!/^[a-f0-9]{32}$/.test(e.key) ||
       typeof e.key != "string" ||
       e.key === t.host ||
-      !["join", "state", "answer", "vote", "leave"].includes(e.action))
+      !["seats", "infect", "join", "state", "answer", "vote", "leave"].includes(e.action))
   )
     return {
       status: 403,
@@ -1669,6 +1686,7 @@ function ba(e, a) {
         error: "\u041D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u0430.",
       },
     };
+  if(e.action==="seats") return {status:200,data:{taken:t.users.map(p=>p.avatar)}};
   try {
     return (
       Fa(t, d) && (w.version++, Se()),
@@ -1940,7 +1958,7 @@ async function wsTa(e,signal) {
     const result = ba(create ? {action:"state",code,key:e.key} : e,false);
     return ca(result.status,result.data);
   }
-  const box = await pocket(e.key);
+  const box = e.action==="seats" ? null : await pocket(e.key);
   if (signal.aborted || socket !== wsRoomSocket) return he();
   if (box && e.action === "join") e.publicPart = box.publicPart;
   // The relay broadcasts replies. Each request must be unique across all devices.
@@ -1948,7 +1966,7 @@ async function wsTa(e,signal) {
     const seq = At();
     const timeout = () => {
       finish(te(503,"Ведущий не ответил. Проверь код и убедись, что комната открыта на компьютере."));
-      wsDetach(socket);
+      if(e.action!=="seats")wsDetach(socket);
     };
     function finish(response) {
       signal.removeEventListener("abort",timeout);
@@ -1995,6 +2013,10 @@ function k(e, a, t = !1) {
       ? d.removeItem("smeshakushki-v1:" + e)
       : d.setItem("smeshakushki-v1:" + e, a);
   } catch {}
+}
+export async function seats(code,signal){
+  const res=await Ta({action:"seats",code,key:At()},signal);
+  return res.ok ? (await res.json()).taken : null;
 }
 var At = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (e) =>

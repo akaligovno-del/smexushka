@@ -3,11 +3,16 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffda3d"><title>Смешакушки</title>
 <link rel="icon" href="./favicon.svg"><link rel="preload" as="image" href="./avatars/1.webp" fetchpriority="low"><link rel="preload" as="image" href="./avatars/2.webp" fetchpriority="low"><link rel="preload" as="image" href="./avatars/3.webp" fetchpriority="low"><link rel="preload" as="image" href="./avatars/4.webp" fetchpriority="low"><link rel="preload" as="image" href="./avatars/5.webp" fetchpriority="low"><link rel="preload" as="image" href="./avatars/6.webp" fetchpriority="low"><link rel="preload" as="image" href="./avatars/7.webp" fetchpriority="low"><link rel="preload" as="image" href="./avatars/8.webp" fetchpriority="low"><link rel="stylesheet" href="./game.css?v=clayduel11"><link rel="stylesheet" href="./stage.css?v=clayduel11">
-<script src="./relay-config.js?v=room7"></script><script src="./peerjs.min.js" defer></script><link rel="stylesheet" href="./roles.css?v=roles1"><script type="module" src="./game.js?v=roles1"></script>
-</head><body><div id="root"></div>
+<script src="./relay-config.js?v=room7"></script><script src="./peerjs.min.js" defer></script><link rel="stylesheet" href="./roles.css?v=party60"><script type="module" src="./game.js?v=party60"></script>
+<link rel="stylesheet" href="./refresh.css?v=60"></head><body><div id="root"></div>
 <audio id="bgMusic" loop preload="none" aria-hidden="true"></audio>
 <script>
   const themes = ["violet","mint","sunset","blue"];
-  document.body.dataset.theme = themes[Math.floor(Math.random()*themes.length)];
+  let last;
+  try { last=localStorage.getItem("lastMenu"); } catch {}
+  const choices=themes.filter(x=>x!==last);
+  const theme=choices[Math.floor(Math.random()*choices.length)];
+  document.body.dataset.theme=theme;
+  try { localStorage.setItem("lastMenu",theme); } catch {}
 </script>
 <noscript>Для игры включи JavaScript.</noscript></body></html>

@@ -1,7 +1,7 @@
-import { CARDS, CARDS_BY_ID, ALL_IDS, CATEGORIES, rankBy, saveOptions } from "./roles.js?v=roles1";
+import { CARDS, CARDS_BY_ID, ALL_IDS, CATEGORIES, rankBy, saveOptions } from "./roles.js?v=party60";
 
 const signed = n => !n ? "0" : (n < 0 ? "−" : "+") + Math.abs(n);
-const cardFor = (room,p) => CARDS_BY_ID[room.hands[p.id]];
+const cardFor = (room,p) => CARDS_BY_ID[room.hands?.[p.id]];
 const ordered = room => [...room.users].sort((a,b)=>b.score-a.score || b.id-a.id);
 const middle = order => order.filter((_,i)=>!(i%2)).reverse().concat(order.filter((_,i)=>i%2));
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,7 +22,7 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
   function Badge({symbol}) {
     return h("span",{className:"rk-emoji","aria-hidden":true},symbol);
   }
-  function Panel({title,kicker,onClose,children,narrow=false,footer=null}) {
+  function Panel({title,kicker,onClose,children,narrow=false,footer=null,locked=false}) {
     const ref=useRef(null);
     useEffect(()=>{
       const el=ref.current;
@@ -30,11 +30,11 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
       return ()=>el.close();
     },[]);
     return h("dialog",{ref,className:"rk-panel"+(narrow?" rk-narrow":""),"aria-label":title,
-      onCancel:onClose,onClick:e=>{if(e.target===ref.current)onClose();}},
+      onCancel:e=>{e.preventDefault();onClose();},onClick:e=>{if(e.target===ref.current)onClose();}},
       h("div",{className:"rk-frame"},
         h("div",{className:"rk-head"},
           h("div",null,kicker && h("div",{className:"rk-kicker"},kicker),h("h2",null,title)),
-          h("button",{type:"button",className:"rk-close","aria-label":"Закрыть",onClick:onClose},"×")),
+          !locked && h("button",{type:"button",className:"rk-close","aria-label":"Закрыть",onClick:onClose},"×")),
         h("div",{className:"rk-scroll"},children),
         footer && h("div",{className:"rk-footer"},footer)));
   }
@@ -67,19 +67,31 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
           h("span",{className:"rk-check","aria-hidden":true},pool.includes(card.id) ? "✓" : "")))));
   }
 
-  function PersonalInfo({room,onExit}) {
-    const [opened,open]=useState(false);
+  function PersonalInfo({room,onExit,game}) {
     const data=room.personalRole, role=CARDS_BY_ID[data?.role];
+    const key="roleRead:"+room.code+":"+room.matchId+":"+room.me;
+    const [opened,open]=useState(()=>{
+      if(!role || room.round!==1 || room.phase!=="write")return false;
+      try{return !sessionStorage.getItem(key);}catch{return true;}
+    });
+    const choose=data?.role==="infected" && data.target==null && room.round===1 && room.phase==="write";
+    function dismiss(){if(choose)return;try{sessionStorage.setItem(key,"1");}catch{} open(false);}
 
     return h(Fragment,null,
       h("div",{className:"rk-phone-bar"},
         role && h("button",{className:"rk-info","aria-haspopup":"dialog",onClick:()=>open(true)},
           h("span",{"aria-hidden":true},"i"),"Инфо"),
         h("button",{className:"rk-exit","aria-haspopup":"dialog",onClick:onExit},"Выйти")),
-      opened && h(Panel,{title:"Моя роль",narrow:true,onClose:()=>open(false)},
+      (opened || choose) && role && h(Panel,{title:"Моя роль",narrow:true,onClose:dismiss,locked:choose},
         h("div",{className:"rk-private"},
           h(Badge,{symbol:role.emoji}),h("h3",null,role.name),h("p",null,role.rule),
-          h("button",{className:"btn dark",onClick:()=>open(false)},"К игре"))));
+          data.target!=null && h("strong",null,"Твоя цель · "+room.users.find(p=>p.id===data.target)?.name),
+          choose ? h(Fragment,null,h("strong",null,"Кого заразить?"),
+            h("div",{className:"targets"},room.users.filter(p=>p.id!==room.me).map(p=>h("button",{
+              key:p.id,type:"button",disabled:game.busy||room.paused,onClick:()=>game.act("infect",{target:p.id})
+            },h(Avatar,p),p.name))),
+            game.message && h("p",{role:"alert"},game.message)) :
+          h("button",{className:"btn dark",onClick:dismiss},"К игре"))));
   }
 
   function HostRoles({room}) {
@@ -102,21 +114,32 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
         }))));
   }
 
-  function DuelBonuses({room,showTotal}) {
+  function DuelBonuses({room,showTotal,passing}) {
+    if(passing){
+      const {from,to,amount}=room.parcel;
+      const actor=id=>{
+        const player=room.users.find(p=>p.id===id);
+        return h("div",null,h("strong",null,player.name),h(Avatar,player));
+      };
+      return h("div",{className:"rk-bonus parcel",role:"status"},
+        h("h2",null,"Добрячок"),
+        from===to ? h(Fragment,null,actor(from),h("p",null,"Соперник уже на последнем месте. Очки остаются у него.")) :
+          h("section",null,actor(from),h("b",null,"+"+amount),actor(to)));
+    }
     const list=room.users.filter(p=>room.bonuses[p.id]);
     return h("div",{className:"rk-bonus",role:"status"},
       h("h2",null,"Бонусы ролей"),
       h("div",{className:"rk-bonus-row"},list.map((p,i)=>
         h("div",{className:"rk-bonus-token",key:p.id,style:{"--delay":i*80+"ms"}},
-          h(Avatar,p),h("span",null,p.name),h("strong",null,signed(room.bonuses[p.id])),
-          h("div",{className:"rk-duel-sum"},showTotal && h(Fragment,null,"За дуэль ",h("b",null,"+",
+          h(Avatar,p),h("span",null,p.name),h("strong",{className:room.bonuses[p.id]<0?"negative":""},signed(room.bonuses[p.id])),
+          h("div",{className:"rk-duel-sum"},showTotal && h(Fragment,null,"За дуэль ",h("b",null,
             h(Count,{from:room.variants.find(v=>v.id===p.id)?.points || 0,
               to:(room.variants.find(v=>v.id===p.id)?.points || 0)+room.bonuses[p.id]}))))))));
 
   }
 
   function Points({values,lit}) {
-    return h("div",{className:"rk-values"},CATEGORIES.map(([key,label])=>
+    return h("div",{className:"rk-values"},CATEGORIES.filter(([k])=>k!=="chaos"||values.chaos).map(([key,label])=>
       h("div",{key,className:(lit===key?"rk-lit ":"")+(values[key]<0?"rk-minus":"")},
         h("span",null,label),h("b",null,signed(values[key])))));
   }
@@ -182,27 +205,28 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
         const height=(!moved && room.round===1) ? 0 : (ranking.length-level)/(ranking.length-1);
         const card=cardFor(room,p), delta=room.roundPoints[p.id], earned=room.pointsByKind[p.id];
         const amount=active ? delta[active[0]] : stage===total ? p.score-p.before : 0;
+        const subtotal=stage>=total?p.score:p.before+plan.waves.slice(0,stage+1).reduce((sum,[k])=>sum+(delta[k]||0),0);
         const display={...earned};
-        plan.waves.forEach(([key],i)=>{if(i>stage)display[key]-=delta[key];});
+        plan.waves.forEach(([key],i)=>{if(i>stage)display[key]-=delta[key]||0;});
         return h("div",{key:p.id,className:"rk-column"+(moved?" rk-placed":"")+(ready?" rk-done":""),
           style:{"--pos":position,"--height":height,"--rank":level,"--hop":(p.id%3)*65+"ms"}},
           h("div",{className:"rk-actor"},
             h("div",{className:"rk-delta",key:stage},(amount || stage===total) ?
-              h("span",{className:amount<0?"rk-loss":""},signed(amount)) : null),
+              h("span",{className:amount<0?"rk-loss":""},h("small",null,active?.[1] || "Итого"),signed(amount)) : null),
             h("div",{className:"rk-photo"},h(Avatar,p),
               (moved||room.round>1)&&h("b",{className:"rk-place rk-place-"+level},level))),
-          h("button",{className:"rk-base"+(moved?" rk-place-"+rank:""),type:"button",disabled:!ready||!end,
+          h("button",{className:"rk-base"+(moved?" rk-place-"+rank:""),type:"button",disabled:!ready||!end||!card,
             onClick:()=>inspect(p),"aria-label":end&&ready?"Начисления · "+p.name:undefined},
             h("div",{className:"rk-plaque"},h("b",null,p.name),
-              h("strong",null,stage<total ? p.before : h(Count,{from:p.before,to:p.score}))),
+              h("strong",null,active ? h(Count,{key:stage,from:subtotal-amount,to:subtotal}) : subtotal)),
             h("div",{className:"rk-rise"}),
             h(Points,{values:display,lit:active?.[0]}),
-            end && h("div",{className:"rk-reveal"},ready ?
+            end && card && h("div",{className:"rk-reveal"},ready ?
               h(Fragment,null,h("span",null,card.emoji),h("strong",null,card.name)) :
               h("span",null,"Роль скрыта"))));
       })),
       h("div",{className:"rk-bottom"},
-        h("p",null,end && ready ? "Нажми на пьедестал, чтобы увидеть все начисления." : "На пьедесталах — очки за всю игру."),
+        h("p",null,end && room.hands && ready ? "Нажми на пьедестал, чтобы увидеть все начисления." : "На пьедесталах — очки за всю игру."),
         h("div",{className:"rk-board-actions"},
           ready && end && room.highlights?.length>0 && h(AudiencePick,{room}),
           h("button",{type:"button",className:"btn dark",disabled:!ready||game.busy,onClick:()=>game.act(end?"reset":"next")},
@@ -214,7 +238,7 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
           h("div",{className:"awardTitle"},winners.length>1?"Чемпионы вечера":"Чемпион вечера"),
           h("div",{className:"heroes"},winners.map(p=>
             h("div",{key:p.id},h(Avatar,p),h("strong",null,p.name),
-              h("span",{className:"rk-champion-role"},cardFor(room,p).emoji+" "+cardFor(room,p).name)))),
+              room.hands && h("span",{className:"rk-champion-role"},cardFor(room,p).emoji+" "+cardFor(room,p).name)))),
           h("span",{className:"superScore"},winners[0].score+" очков"),
           h("button",{className:"btn dark",onClick:()=>showPrize(false)},"Все места и роли"))),
       focus && h(Panel,{title:focus.name+" · "+focus.score,kicker:"Счёт за всю игру",onClose:()=>inspect(null)},
