@@ -1,7 +1,8 @@
-import { readOptions } from "./roles.js?v=party60";
-import { roleComponents, boardPlan } from "./role-ui.js?v=party60";
+import {createTheatre} from "./theatre.js?v=stage25";
+import { GIFT_THRESHOLD, readOptions } from "./roles.js?v=stage25";
+import { roleComponents, boardPlan } from "./role-ui.js?v=stage25";
 import { invitationCode, stageComponents } from "./show.js?v=clayduel4";
-import {makeNarrator} from "./narrator.js?v=party60";
+import {makeNarrator} from "./narrator.js?v=stage25";
 import {
   seats, A as Su,
   B as c0,
@@ -36,7 +37,7 @@ import {
   u as n0,
   v as ac,
   x as gu,
-} from "./part-CBJIJTIM.js?v=party60";
+} from "./part-CBJIJTIM.js?v=stage25";
 import { a as $d } from "./part-K37RORLS.js";
 import { a as Ae, b as Ut, c as Jf, d as Oa } from "./part-6PXYKIWU.js";
 var N0 = Ae((k) => {
@@ -11944,15 +11945,16 @@ function Pn({ small: l = !1 }) {
     }),
   });
 }
+const {Stage,Arch}=createTheatre(C);
 function pe({ side: l, mini: t = !1 }) {
   return (0, W.jsx)("div", {
     "aria-hidden": !0,
     className: "sprite " + l + (t ? " mini" : ""),
-    children: (0, W.jsx)("img", {
+    children: [!t && W.jsx(Arch,{}),(0, W.jsx)("img", {
       src: "./mascot.png",
       alt: "",
       draggable: !1,
-    }),
+    })],
   });
 }
 function In({ className: l = "" }) {
@@ -12044,7 +12046,7 @@ function Dt({ id: l, avatar: t }) {
   });
 }
 var f = Ut(Oa(), 1),
-  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=party60")),
+  Uh = (0, C.lazy)(() => import("./part-TYO6K2S2.js?v=stage25")),
   jd = (l) => {
     try {
       return ec(JSON.parse(zu(l, !0)));
@@ -12111,7 +12113,7 @@ function _h({ g: l }) {
     "aria-label":
       "\u0413\u043B\u0430\u0432\u043D\u043E\u0435 \u043C\u0435\u043D\u044E",
     children: [
-      (0, f.jsx)(Rd, {}),
+
       (0, f.jsxs)("div", {
         className: "hero",
         children: [
@@ -12157,7 +12159,7 @@ function _h({ g: l }) {
                   (0, f.jsxs)("span", {
                     children: [
                       (0, f.jsx)(Su, {}),
-                      "4\u20138 \u0438\u0433\u0440\u043E\u043A\u043E\u0432",
+                      "4, 6 или 8 игроков",
                     ],
                   }),
                   (0, f.jsx)("i", {}),
@@ -12600,6 +12602,7 @@ function Yh({ g: l, job: t, num: a }) {
           l.act("answer", { index: t.index, text: n ? i : i[0] }));
     },
     children: [
+      f.jsx("div",{className:"round-print",children:"Раунд "+u.round+"  /  Вопрос "+((u.jobs?.findIndex(j=>j.index===t.index)??0)+1)+" из "+(u.jobs?.length||2)}),
       (0, f.jsx)("h2", { children: t.prompt }),
       n
         ? (0, f.jsxs)(f.Fragment, {
@@ -12743,22 +12746,21 @@ function Vh({ g: l, ask: t }) {
     [g, o] = (0, C.useState)(!1),
     [y, A] = (0, C.useState)(!1);
   const hasBonuses = a.phase==="reveal" && a.me===null && Object.values(a.bonuses || {}).some(Boolean);
-  const [passing,pass]=C.useState(false);
+  const parcels=a.parcels||[];
+  const [passing,pass]=C.useState(null);
   const [bonusStep, advanceBonus] = C.useState(0);
   const giftTotal = b ? a.variants.reduce((sum, item) => sum + (item.count || 0), 0) : 0;
-  const giftPercent = b && giftTotal ? Math.round((b.count * 100) / giftTotal) : 80;
+  const giftPercent = b && giftTotal ? Math.round((b.count * 100) / giftTotal) : GIFT_THRESHOLD;
   const giftText = b ? (Array.isArray(b.text) ? b.text.join(" ") : b.text) : "";
   if (
     ((0, C.useEffect)(() => {
       let H = [],
         Wl = (Xl, ct) => H.push(setTimeout(ct, Xl));
       const afterGift=(b ? 5800 : 3740) + d.length*500;
-      if(a.parcel){
-        Wl(afterGift,()=>{pass(true);El("gift");});
-        Wl(afterGift+2650,()=>{pass(false);if(!hasBonuses)o(false);advanceBonus(hasBonuses?1:3);});
-      }
+      const showAt=afterGift+parcels.length*2650;
+      parcels.forEach((parcel,index)=>Wl(afterGift+index*2650,()=>{pass(parcel);El("gift");}));
+      if(parcels.length)Wl(showAt,()=>{pass(null);if(!hasBonuses){o(false);advanceBonus(3);}});
       if (hasBonuses) {
-        const showAt=afterGift+(a.parcel?2650:0);
         Wl(showAt,()=>{advanceBonus(1); El("gift");});
         Wl(showAt+1120,()=>{advanceBonus(2); El("points");});
       }
@@ -13026,7 +13028,7 @@ function Vh({ g: l, ask: t }) {
                     children: (0, f.jsx)(Jd, { phase: "reveal", step: p.step }),
                   }),
                 passing || bonusStep===1 || bonusStep===2
-                  ? f.jsx(DuelBonuses,{room:p,passing,showTotal:bonusStep===2})
+                  ? f.jsx(DuelBonuses,{room:p,passing,showTotal:bonusStep===2},passing?.team?"team":passing?"transfer":"bonus")
                   : g && b
                   ? (0, f.jsxs)("div", {
                       className: "giftLine",
@@ -13086,7 +13088,7 @@ function Vh({ g: l, ask: t }) {
                           className: "giftReward",
                           children: [
                             (0, f.jsx)(wf, { strokeWidth: 2.6 }),
-                            (0, f.jsx)("strong", { children: "+20%" }),
+                            (0, f.jsx)("strong", { children: "+"+(b.giftRate||20)+"%" }),
                             (0, f.jsxs)("span", {
                               children: ["+", b.gift, " очк."],
                             }),
@@ -13113,7 +13115,7 @@ function Vh({ g: l, ask: t }) {
                 B
                   ? (0, f.jsx)(yl, {
                       className: "dark",
-                      disabled: !i || (!!b && !y) || ((hasBonuses || a.parcel) && bonusStep < 2) || l.busy || l.reading,
+                      disabled: !i || (!!b && !y) || ((hasBonuses || parcels.length) && bonusStep < 2) || l.busy || l.reading,
                       onClick: () => l.act("next"),
                       children: M
                         ? m
@@ -13625,7 +13627,7 @@ function Lh({ g: l, q: t, ask: a }) {
                       children:
                         "\u041F\u043E\u0434\u0430\u0440\u043E\u043A \u0437\u0430 \u0445\u0438\u0442.",
                     }),
-                    " \u041D\u0430\u0431\u0435\u0440\u0438 80% \u0433\u043E\u043B\u043E\u0441\u043E\u0432 \u0438\u043B\u0438 \u0431\u043E\u043B\u044C\u0448\u0435, \u0438 \u0441\u043B\u0443\u0447\u0430\u0439\u043D\u044B\u0439 \u0441\u043E\u043F\u0435\u0440\u043D\u0438\u043A \u043F\u043E\u0434\u0430\u0440\u0438\u0442 \u0442\u0435\u0431\u0435 \u0435\u0449\u0451 20% \u043E\u0442 \u0432\u0441\u0435\u0445 \u043E\u0447\u043A\u043E\u0432 \u0437\u0430 \u044D\u0442\u0443 \u0434\u0443\u044D\u043B\u044C. \u0414\u0430\u0440\u0438\u0442\u0435\u043B\u044C \u043D\u0438\u0447\u0435\u0433\u043E \u043D\u0435 \u0442\u0435\u0440\u044F\u0435\u0442.",
+                    " Набери "+GIFT_THRESHOLD+"% голосов или больше, чтобы получить подарок Шако — 20% от очков за дуэль. Для Магната подарок составляет 40%. Даритель ничего не теряет.",
                   ],
                 }),
                 (0, f.jsxs)("p", {
@@ -13774,9 +13776,13 @@ function PlayerControls({game,ask,dialog}) {
   }
   const playing=room.phase!=="end";
   return f.jsxs("main",{className:"personal controller "+(content?room.phase:"waiting")+" round"+room.round+(playing?" rk-mobile":""),children:[
+    f.jsx(Stage,{room}),
     playing && f.jsx(PersonalInfo,{room,game,onExit:()=>ask({type:"exit"})},room.code+"-"+room.matchId),
     playing && dialog?.type==="exit" && f.jsx(Lh,{q:dialog,ask,g:game}),
-    content ? f.jsx("div",{className:"scene",children:content}) : f.jsx("h1",{className:"controller-wait-title",children:"Смотри на экран ведущего"}),
+    content ? f.jsx("div",{className:"scene",children:content}) : f.jsxs("section",{className:"wait-scene",children:[
+      f.jsx(Dt,Ea(room,room.me)),f.jsx("h1",{className:"controller-wait-title",children:"Смотри на экран ведущего"}),
+      f.jsx("div",{className:"wait-lights","aria-hidden":true,children:[0,1,2].map(n=>f.jsx("i",{},n))})
+    ]}),
     game.offline ? f.jsx("div",{className:"status offline",role:"status",children:"Восстанавливаем связь…"})
       : content && game.message && f.jsx("div",{className:"status",role:"alert",children:game.message})
   ]});
@@ -13932,6 +13938,7 @@ function Rf() {
       " round" +
       (t?.round || 0),
     children: [
+      f.jsx(Stage,{room:t}),
       f.jsx(ClayRoundIntro,{room:t}),
       (0, f.jsxs)("header", {
         children: [

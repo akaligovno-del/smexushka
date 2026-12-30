@@ -1,5 +1,5 @@
-import { deal, beginRound, markReady, scoreDuel, finishRound, attachRoles } from "./roles.js?v=party60";
-import { pocket, validPocket, sealCard, openCard } from "./role-pocket.js?v=party60";
+import { GIFT_THRESHOLD, deal, beginRound, markReady, scoreDuel, finishRound, attachRoles } from "./roles.js?v=stage25";
+import { pocket, validPocket, sealCard, openCard } from "./role-pocket.js?v=stage25";
 import { invitationCode, collectHighlights } from "./show.js?v=audiofix3";
 import { b as re, c as se } from "./part-6PXYKIWU.js";
 var ce = re(se(), 1);
@@ -1307,7 +1307,7 @@ function Le(e, a) {
   let t = G(e),
     d = t.ids.map((id,side)=>{
       const list=e.users.filter(p=>e.votes[p.id]===side).map(p=>p.id);
-      if(e.roles?.hand[id]==="briber" && t.answers[id]) list.push("shako");
+      if(e.roles?.hand[id]==="briber" && t.answers[id] && e.questions.find(q=>q.ids.includes(id) && q.answers[id])===t) list.push("shako");
       return list;
     }),
     u = Math.max(...d.map(list=>list.length)),
@@ -1325,10 +1325,11 @@ function Le(e, a) {
             : 0,
       P = (i * 100 + S) * e.round * (t.modifier === "double" ? 2 : 1),
       z = d[0].length + d[1].length,
-      B = z > 0 && i * 100 >= z * 80 ? P / 5 : 0,
+      giftRate=e.roles?.hand[l]==="magnate" ? 40 : 20,
+      B = z > 0 && i * 100 >= z * GIFT_THRESHOLD ? P * giftRate / 100 : 0,
       Q = B ? U(e.users.filter((g) => g.id !== l))[0].id : null,
       V = P + B;
-    return { count: i, points: V, voters: f, gift: B, giver: Q };
+    return { count: i, points: V, voters: f, gift: B, giftRate:B?giftRate:0, giver: Q };
   })),
     scoreDuel(e,t),
     collectHighlights(e,t),
@@ -1453,6 +1454,20 @@ function Da(e, a, t) {
       e.users = e.users.filter((r) => r !== l);
       return;
     }
+    if(u==="shadow" && l){
+      const link=e.roles?.link;
+      L(e.phase==="write" && e.round===1 && link?.id===l.id && e.roles.hand[l.id]==="shadow" &&
+        link.source==null && a.confirm===true && a.target!==l.id && link.choices.includes(a.target),
+        "Подтверди одного из предложенных игроков. После подтверждения выбор изменить нельзя.",409);
+      link.source=a.target;
+      return;
+    }
+    if(u==="partner" && l){
+      L(e.phase==="write" && e.roles?.hand[l.id]==="partner" &&
+        e.roles.ally==null && a.target!==l.id && e.users.some(p=>p.id===a.target),"Выбери другого игрока один раз за раунд.",409);
+      e.roles.ally=a.target;
+      return;
+    }
     if(u==="infect" && l){
       L(e.phase==="write" && e.round===1 && e.roles?.hand[l.id]==="infected" &&
         e.roles.target==null && a.target!==l.id && e.users.some(p=>p.id===a.target),"Нельзя выбрать эту цель.",409);
@@ -1461,6 +1476,8 @@ function Da(e, a, t) {
       return;
     }
     if (u === "answer" && l && e.phase === "write") {
+      L(e.roles?.hand[l.id]!=="shadow" || e.round!==1 || e.roles.link.source!=null,"Сначала подтверди свой выбор.",409);
+      L(e.roles?.hand[l.id]!=="partner" || e.roles.ally!=null,"Сначала выбери напарника.",409);
       L(e.roles?.hand[l.id]!=="infected" || e.round!==1 || e.roles.target!=null,"Сначала выбери игрока.",409);
       let r = e.questions[a.index];
       if (
@@ -1492,7 +1509,7 @@ function Da(e, a, t) {
         ),
           (r.answers[l.id] = f));
       }
-      if(e.roles && !e.roles.firstAnswer)e.roles.firstAnswer={id:l.id,index:a.index};
+      e.questions[a.index].first ??= l.id;
       if (Aa(e,l.id)) markReady(e,l.id);
       ht(e) && la(e, t);
       return;
@@ -1543,7 +1560,11 @@ function Da(e, a, t) {
         (e.extraMode = null),
         (e.eventId = Math.floor(Math.random() * 6)),
         Ma(e, t));
-    else if (u === "next") Ba(e, t);
+    else if (u === "next") {
+      L(e.phase!=="write" || e.round!==1 || !e.roles?.link || e.roles.link.source!=null,
+        "Один из игроков ещё выбирает цель. Дождись подтверждения.",409);
+      Ba(e,t);
+    }
     else if (u === "reset")
       ((e.roles = null),
         (e.round = 0),
@@ -1678,7 +1699,7 @@ function ba(e, a) {
     (!/^[a-f0-9]{32}$/.test(e.key) ||
       typeof e.key != "string" ||
       e.key === t.host ||
-      !["seats", "infect", "join", "state", "answer", "vote", "leave"].includes(e.action))
+      !["seats", "shadow", "partner", "infect", "join", "state", "answer", "vote", "leave"].includes(e.action))
   )
     return {
       status: 403,

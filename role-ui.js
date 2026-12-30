@@ -1,4 +1,4 @@
-import { CARDS, CARDS_BY_ID, ALL_IDS, CATEGORIES, rankBy, saveOptions } from "./roles.js?v=party60";
+import { ruleFor, CARDS, CARDS_BY_ID, ALL_IDS, CATEGORIES, rankBy, saveOptions } from "./roles.js?v=stage25";
 
 const signed = n => !n ? "0" : (n < 0 ? "−" : "+") + Math.abs(n);
 const cardFor = (room,p) => CARDS_BY_ID[room.hands?.[p.id]];
@@ -63,7 +63,7 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
         h("button",{className:"rk-card",key:card.id,type:"button",disabled:!enabled,
           "aria-label":card.name,"aria-pressed":pool.includes(card.id),onClick:()=>toggle(card.id)},
           h(Badge,{symbol:card.emoji}),h("span",{className:"rk-copy"},
-            h("strong",null,card.name),h("span",null,card.rule)),
+            h("strong",null,card.name),h("span",null,ruleFor(card,needed))),
           h("span",{className:"rk-check","aria-hidden":true},pool.includes(card.id) ? "✓" : "")))));
   }
 
@@ -74,7 +74,9 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
       if(!role || room.round!==1 || room.phase!=="write")return false;
       try{return !sessionStorage.getItem(key);}catch{return true;}
     });
-    const choose=data?.role==="infected" && data.target==null && room.round===1 && room.phase==="write";
+    const partner=data?.role==="partner", shadow=data?.role==="shadow";
+    const [selected,select]=useState(null);
+    const choose=(partner || ((shadow || data?.role==="infected") && room.round===1)) && data.target==null && room.phase==="write";
     function dismiss(){if(choose)return;try{sessionStorage.setItem(key,"1");}catch{} open(false);}
 
     return h(Fragment,null,
@@ -84,11 +86,21 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
         h("button",{className:"rk-exit","aria-haspopup":"dialog",onClick:onExit},"Выйти")),
       (opened || choose) && role && h(Panel,{title:"Моя роль",narrow:true,onClose:dismiss,locked:choose},
         h("div",{className:"rk-private"},
-          h(Badge,{symbol:role.emoji}),h("h3",null,role.name),h("p",null,role.rule),
-          data.target!=null && h("strong",null,"Твоя цель · "+room.users.find(p=>p.id===data.target)?.name),
-          choose ? h(Fragment,null,h("strong",null,"Кого заразить?"),
+          h(Badge,{symbol:role.emoji}),h("h3",null,role.name),h("p",null,ruleFor(role,room.users.length)),
+          data.target!=null && h("strong",null,(partner?"Твой напарник · ":data.role==="shadow"?"Твой игрок до финала · ":"Твоя цель · ")+room.users.find(p=>p.id===data.target)?.name),
+          choose && shadow ? h(Fragment,null,
+            h("div",{className:"targets shadow-pick"},data.choices.map(id=>{
+              const p=room.users.find(player=>player.id===id);
+              return h("button",{key:id,type:"button","aria-pressed":selected===id,disabled:game.busy||room.paused,
+                onClick:()=>select(id)},h(Avatar,p),h("span",null,p.name));
+            })),
+            h("small",null,"После подтверждения изменить выбор нельзя."),
+            h("button",{type:"button",className:"btn dark",disabled:selected==null||game.busy||room.paused,
+              onClick:()=>game.act("shadow",{confirm:true,target:selected})},"Подтвердить выбор"),
+            game.message && h("p",{role:"alert"},game.message)) :
+          choose ? h(Fragment,null,h("strong",null,partner?"С кем играешь в этом раунде?":"Кого заразить?"),
             h("div",{className:"targets"},room.users.filter(p=>p.id!==room.me).map(p=>h("button",{
-              key:p.id,type:"button",disabled:game.busy||room.paused,onClick:()=>game.act("infect",{target:p.id})
+              key:p.id,type:"button",disabled:game.busy||room.paused,onClick:()=>game.act(partner?"partner":"infect",{target:p.id})
             },h(Avatar,p),p.name))),
             game.message && h("p",{role:"alert"},game.message)) :
           h("button",{className:"btn dark",onClick:dismiss},"К игре"))));
@@ -110,19 +122,24 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
           const card=cardFor(room,p);
           return h("div",{className:"rk-card rk-dealt",key:p.id},h(Avatar,p),
             h("div",{className:"rk-copy"},h("strong",null,p.name),
-              h("b",null,card.emoji+" "+card.name),h("span",null,card.rule)));
+              h("b",null,card.emoji+" "+card.name),h("span",null,ruleFor(card,room.users.length))));
         }))));
   }
 
+  function sparks(type, count) {
+    return h("i",{className:"score-fx "+type,"aria-hidden":true},
+      Array.from({length:count},(_,i)=>h("i",{key:i,style:{"--i":i,"--angle":(360*i/count)+"deg"}})));
+  }
   function DuelBonuses({room,showTotal,passing}) {
     if(passing){
-      const {from,to,amount}=room.parcel;
+      const {from,to,amount,team}=passing;
       const actor=id=>{
         const player=room.users.find(p=>p.id===id);
         return h("div",null,h("strong",null,player.name),h(Avatar,player));
       };
       return h("div",{className:"rk-bonus parcel",role:"status"},
-        h("h2",null,"Добрячок"),
+        h("h2",null,team?"Напарник":"Добрячок"),
+        team && h("p",{className:"team-reward"},"Оба победили! Каждому +"+amount),
         from===to ? h(Fragment,null,actor(from),h("p",null,"Соперник уже на последнем месте. Очки остаются у него.")) :
           h("section",null,actor(from),h("b",null,"+"+amount),actor(to)));
     }
@@ -131,7 +148,7 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
       h("h2",null,"Бонусы ролей"),
       h("div",{className:"rk-bonus-row"},list.map((p,i)=>
         h("div",{className:"rk-bonus-token",key:p.id,style:{"--delay":i*80+"ms"}},
-          h(Avatar,p),h("span",null,p.name),h("strong",{className:room.bonuses[p.id]<0?"negative":""},signed(room.bonuses[p.id])),
+          sparks(room.bonuses[p.id]<0?"shards":"halo",10),h(Avatar,p),h("span",null,p.name),h("strong",{className:room.bonuses[p.id]<0?"negative":""},signed(room.bonuses[p.id])),
           h("div",{className:"rk-duel-sum"},showTotal && h(Fragment,null,"За дуэль ",h("b",null,
             h(Count,{from:room.variants.find(v=>v.id===p.id)?.points || 0,
               to:(room.variants.find(v=>v.id===p.id)?.points || 0)+room.bonuses[p.id]}))))))));
@@ -147,7 +164,7 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
     const card=cardFor(room,p);
     return h("section",{className:"rk-details"},
       h("div",{className:"rk-summary"},
-        h("div",null,h("strong",null,card.emoji+" "+card.name),h("p",null,card.rule)),
+        h("div",null,h("strong",null,card.emoji+" "+card.name),h("p",null,ruleFor(card,room.users.length))),
         h(Points,{values:room.pointsByKind[p.id]})),
       h("h3",null,"Начисления за роли"),
       room.roleEvents[p.id].length ? h("ul",null,room.roleEvents[p.id].map((event,i)=>{
@@ -212,8 +229,10 @@ export function roleComponents(React,Avatar,Count,Audio,Party,AudiencePick,Cup) 
           style:{"--pos":position,"--height":height,"--rank":level,"--hop":(p.id%3)*65+"ms"}},
           h("div",{className:"rk-actor"},
             h("div",{className:"rk-delta",key:stage},(amount || stage===total) ?
-              h("span",{className:amount<0?"rk-loss":""},h("small",null,active?.[1] || "Итого"),signed(amount)) : null),
+              h("span",{className:amount<0?"rk-loss":""},h("small",null,active?.[1] || "Итого"),signed(amount)) : null,
+              active && amount!==0 && sparks(amount<0?"debit":"deposit",4)),
             h("div",{className:"rk-photo"},h(Avatar,p),
+              moved && level===1 && h("i",{className:"victory-crown","aria-hidden":true}),
               (moved||room.round>1)&&h("b",{className:"rk-place rk-place-"+level},level))),
           h("button",{className:"rk-base"+(moved?" rk-place-"+rank:""),type:"button",disabled:!ready||!end||!card,
             onClick:()=>inspect(p),"aria-label":end&&ready?"Начисления · "+p.name:undefined},
